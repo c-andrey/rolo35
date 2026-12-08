@@ -1,10 +1,10 @@
-# Escurinho — contexto para IA
+# Rolo 35 — contexto para IA
 
 Diário de cinema (categoria Letterboxd, identidade e features próprias), PT-BR. Monorepo:
 `apps/web` (Next.js 16: site + API `/api/v1` + admin), `apps/mobile` (Expo SDK 58), `packages/shared` (tipos/constantes).
 Produto e diferenciais: `docs/PRODUTO.md`. Deploy: `docs/DEPLOY.md`.
 
-**Nome:** a marca é **Escurinho** (tudo que o usuário vê). `claquete` é só o codinome interno: repo, `/srv/claquete`,
+**Nome:** a marca é **Rolo 35** (tudo que o usuário vê). `claquete` é só o codinome interno: repo, `/srv/claquete`,
 contêineres, banco, `@claquete/*`, cookie `cq_session`. Não renomeie o interno (quebra deploy, volume e backups).
 Código com licença proprietária (`LICENSE`).
 

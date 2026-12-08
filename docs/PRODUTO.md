@@ -1,13 +1,13 @@
-# Produto — Escurinho
+# Produto — Rolo 35
 
 ## Posicionamento
 
-O Escurinho é um diário social de cinema (mesma *categoria* do Letterboxd, Filmow, Trakt, Serializd), feito para o público brasileiro.
+O Rolo 35 é um diário social de cinema (mesma *categoria* do Letterboxd, Filmow, Trakt, Serializd), feito para o público brasileiro.
 Registrar filmes, dar nota e escrever resenha são convenções da categoria — não pertencem a ninguém. O que **não** copiamos:
 nome, marca, identidade visual, textos, layout de páginas, a escala de cores verde/laranja/azul, termos característicos e
-recursos exclusivos de outros produtos. A identidade do Escurinho é própria: "sala de projeção" (noite azul-escura #0a0a12, luz dourada
+recursos exclusivos de outros produtos. A identidade do Rolo 35 é própria: "sala de projeção" (noite azul-escura #0a0a12, luz dourada
 do projetor #ffc247, vermelho de poltrona #ef4f5a, creme de pipoca), títulos em Bricolage Grotesque, e a marca dos
-**dois olhos brilhando no escuro sob o facho do projetor**, que também é o mascote (fecha os olhos, arregala).
+**rolo de filme 35 mm desenrolando sob o facho do projetor** (o rolo gira quando você sobe de nível).
 Desenho em `apps/web/src/components/logo.tsx` (`Mark`), `app/icon.svg` e `apps/mobile/assets/*.png`.
 
 O diferencial está no que vem **depois** do registro: entender o próprio gosto e decidir o que ver — sozinho ou em grupo.
@@ -44,11 +44,12 @@ Atividade vem de `activity_days` (1 linha por usuário/dia/plataforma, gravada n
 
 ## Riscos e pendências de negócio (decisão do dono)
 
-- **Licença do TMDB**: a API é gratuita para uso **não comercial**. Se o Escurinho tiver anúncios, assinatura ou qualquer
+- **Licença do TMDB**: a API é gratuita para uso **não comercial**. Se o Rolo 35 tiver anúncios, assinatura ou qualquer
   receita, é preciso um acordo comercial com o TMDB (https://www.themoviedb.org/api-terms-of-use). Atribuição já está no rodapé
   e no app.
-- **Marca “Escurinho”**: escolhida em 08/12/2026 (“Claquete” já existia: claquete.com). Em 08/12/2026, pelo RDAP,
-  escurinho.com, escurinho.com.br e escurinho.app estavam livres: registrar logo. Consultar o INPI antes do lançamento
+- **Marca “Rolo 35”**: escolhida em 08/12/2026 (“Claquete” já existia: claquete.com; “Escurinho” foi descartado por
+  poder ser lido como termo racista). Em 08/12/2026, pelo RDAP, rolo35.com, rolo35.com.br e rolo35.app estavam livres:
+  registrar logo. Consultar o INPI antes do lançamento
   (classes 9, 38, 41, 42). O nome interno do código continua `claquete` (repo, pastas, contêineres, banco).
 - **Licença do código**: `LICENSE` = código visível, todos os direitos reservados (repo público só para transparência).
 - **LGPD**: exportação e exclusão de conta já existem em Configurações; falta publicar termos de uso e definir o
@@ -71,9 +72,9 @@ Em Configurações → "Importar histórico": aceita os CSVs exportados pelo Let
 ## Gamificação
 Tudo derivado do que a pessoa já faz (sem contador que dê para inflar): XP por ação com **limites diários**
 (10 filmes, 10 Momentos, 40 duelos por dia — importação de CSV não vira atalho de nível), 10 níveis com nomes de
-cinema (Figurante → Lenda do escurinho, depois estrelas), **sequência semanal** (semanas seguidas com filme; diária
+cinema (Figurante → Lenda da tela, depois estrelas), **sequência semanal** (semanas seguidas com filme; diária
 seria punitiva para cinema), **3 missões da semana** iguais para todos (sorteio determinístico pela semana ISO, resgate
-com botão = 50 XP), **liga da semana** entre você e quem você segue, "+XP" e "subiu de nível!" com o mascote.
+com botão = 50 XP), **liga da semana** entre você e quem você segue, "+XP" e "subiu de nível!" com o rolo girando.
 Regras: `packages/shared/src/game.ts`. Página: `/progresso`. API: `/api/v1/me/progress`, `/me/league`, `POST /me/missions/:key`.
 
 ## UX/responsivo

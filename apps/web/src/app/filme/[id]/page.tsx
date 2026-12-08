@@ -121,7 +121,7 @@ export default async function FilmPage(props: PageProps<"/filme/[id]">) {
 
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             <div className="card p-5">
-              <p className="label">Comunidade Escurinho</p>
+              <p className="label">Comunidade Rolo 35</p>
               <div className="mt-3 flex items-end gap-5">
                 <div>
                   <div className="font-display text-4xl text-amber">{community.average ? (community.average / 2).toFixed(1) : "—"}</div>

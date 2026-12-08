@@ -21,7 +21,7 @@ export default async function Progresso() {
       <section className="card relative overflow-hidden p-6 sm:p-8">
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rotate-45 bg-gradient-to-b from-amber/25 to-transparent blur-2xl" />
         <div className="relative flex flex-wrap items-center gap-6">
-          <Mark size={84} mood={pct >= 80 ? "wide" : "open"} />
+          <Mark size={84} spin={pct >= 80} />
           <div className="min-w-0 flex-1">
             <p className="label">Nível {level.level}</p>
             <h1 className="font-display text-4xl font-extrabold sm:text-5xl">{level.title}</h1>

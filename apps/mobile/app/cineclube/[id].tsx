@@ -20,7 +20,7 @@ export default function Clube() {
       <Stack.Screen options={{ title: c.name }} />
       <View style={[s.row, { justifyContent: "space-between" }]}>
         <T variant="mute">{c.members.length} membros</T>
-        <Chip label={`Convite: ${c.inviteCode}`} onPress={() => Share.share({ message: `Entra no meu cineclube no Escurinho! Código: ${c.inviteCode}` })} />
+        <Chip label={`Convite: ${c.inviteCode}`} onPress={() => Share.share({ message: `Entra no meu cineclube no Rolo 35! Código: ${c.inviteCode}` })} />
       </View>
       {!open && <Button title="Abrir votação" onPress={async () => { await api(`/clubs/${id}/sessions`, { body: { title: "Próxima sessão" } }); load(); }} />}
       {c.sessions.map((ss) => (

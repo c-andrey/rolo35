@@ -1,4 +1,4 @@
-// Gamificação do Escurinho: XP derivado do que a pessoa já faz (sem contador inflável),
+// Gamificação do Rolo 35: XP derivado do que a pessoa já faz (sem contador inflável),
 // níveis com nomes de cinema, sequência SEMANAL (ninguém vê filme todo dia) e missões da semana.
 // Regras de pontos e limites diários ficam aqui para web, app e servidor mostrarem o mesmo texto.
 
@@ -26,7 +26,7 @@ export const LEVELS = [
   { min: 1200, title: "Programador de mostra" },
   { min: 1700, title: "Curador" },
   { min: 2400, title: "Projecionista" },
-  { min: 3300, title: "Lenda do escurinho" },
+  { min: 3300, title: "Lenda da tela" },
 ] as const;
 
 /** Nível a partir do XP. Depois do 10, cada 1000 XP vira uma "estrela" de lenda. */

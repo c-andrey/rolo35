@@ -187,7 +187,7 @@ function ProgressCard({ p }: { p: Awaited<ReturnType<typeof progress>> }) {
   return (
     <Link href="/progresso" className="card block p-4 transition hover:border-amber/50">
       <div className="flex items-center gap-3">
-        <Mark size={44} mood={ready ? "wide" : "open"} />
+        <Mark size={44} spin={!!ready} />
         <div className="min-w-0 flex-1">
           <p className="text-xs text-mute">Nível {p.level.level}</p>
           <p className="font-display truncate text-lg font-extrabold leading-tight">{p.level.title}</p>

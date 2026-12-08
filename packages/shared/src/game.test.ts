@@ -11,7 +11,7 @@ test("níveis: limites e progresso", () => {
   assert.equal(l.next, 500);
   assert.equal(l.progress, 0.5);
   const top = LEVELS[LEVELS.length - 1].min;
-  assert.equal(levelFor(top).title, "Lenda do escurinho");
+  assert.equal(levelFor(top).title, "Lenda da tela");
   assert.equal(levelFor(top + 2500).level, LEVELS.length + 2);
   assert.match(levelFor(top + 2500).title, /★★$/);
 });

@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "Escurinho",
-    "slug": "escurinho",
+    "name": "Rolo 35",
+    "slug": "rolo35",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "br.com.escurinho.app"
+      "bundleIdentifier": "br.com.rolo35.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "br.com.escurinho.app"
+      "package": "br.com.rolo35.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -27,7 +27,7 @@
       "expo-router",
       "expo-secure-store"
     ],
-    "scheme": "escurinho",
+    "scheme": "rolo35",
     "backgroundColor": "#0a0a12",
     "splash": {
       "backgroundColor": "#0a0a12",

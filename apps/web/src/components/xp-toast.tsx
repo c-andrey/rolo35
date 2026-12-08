@@ -30,7 +30,7 @@ export function XpToaster() {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
       <div key={g.key} className="xp-pop pointer-events-auto flex items-center gap-3 rounded-2xl border border-amber/40 bg-ink-2/95 px-4 py-3 shadow-2xl backdrop-blur">
-        <Mark size={40} mood={g.levelUp ? "wide" : "open"} />
+        <Mark size={40} spin={g.levelUp} />
         {g.levelUp ? (
           <div>
             <p className="font-display text-lg font-extrabold text-amber-2">Subiu de nível!</p>

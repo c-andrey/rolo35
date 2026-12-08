@@ -14,10 +14,10 @@ const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: [
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3200"),
-  title: { default: "Escurinho — seu diário de cinema", template: "%s · Escurinho" },
+  title: { default: "Rolo 35 — seu diário de cinema", template: "%s · Rolo 35" },
   description:
     "Registre os filmes que você vê, descubra seu DNA cinéfilo, monte seu ranking por duelos e escolha o filme da noite com seu cineclube.",
-  openGraph: { siteName: "Escurinho", locale: "pt_BR", type: "website" },
+  openGraph: { siteName: "Rolo 35", locale: "pt_BR", type: "website" },
 };
 
 export const viewport: Viewport = { themeColor: "#0a0a12", width: "device-width", initialScale: 1 };
@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-30 border-b border-line/80 bg-ink/85 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-            <Link href="/" aria-label="Escurinho — início" className="shrink-0">
+            <Link href="/" aria-label="Rolo 35 — início" className="shrink-0">
               <Logo />
             </Link>
             <nav className="hidden items-center gap-1 md:flex">
@@ -83,7 +83,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-28 sm:py-8 md:pb-8">{children}</main>
         <footer className="border-t border-line py-8 pb-24 text-center text-xs text-dim md:pb-8">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
-            <span>© {new Date().getFullYear()} Escurinho</span>
+            <span>© {new Date().getFullYear()} Rolo 35</span>
             <Link href="/sobre" className="hover:text-mute">
               Sobre
             </Link>

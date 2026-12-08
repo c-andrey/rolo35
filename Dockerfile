@@ -1,4 +1,4 @@
-# Escurinho — imagem da web/API (Next.js standalone). O app mobile (apps/mobile) é publicado pelo EAS, não entra aqui.
+# Rolo 35 — imagem da web/API (Next.js standalone). O app mobile (apps/mobile) é publicado pelo EAS, não entra aqui.
 # syntax=docker/dockerfile:1.7
 FROM node:22-alpine AS deps
 WORKDIR /repo

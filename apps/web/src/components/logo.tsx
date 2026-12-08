@@ -1,29 +1,21 @@
-// Marca do Escurinho: dois olhos brilhando no escuro, sob o facho do projetor.
+// Marca do Rolo 35: um rolo de filme 35 mm desenrolando, sob o facho do projetor.
 // O mesmo desenho está em app/icon.svg e nos ícones do app (apps/mobile/assets).
-export function Mark({ size = 30, mood = "open" }: { size?: number; mood?: "open" | "wide" | "closed" }) {
+// `spin` gira o rolo (subiu de nível, sorteio pronto).
+export function Mark({ size = 30, spin = false }: { size?: number; spin?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
       <defs>
-        <linearGradient id="esc-beam" x1="1" y1="0" x2="0" y2="1">
+        <linearGradient id="r35-beam" x1="1" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffd98a" stopOpacity=".55" />
           <stop offset="1" stopColor="#ffd98a" stopOpacity="0" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="16" fill="#1b1a2a" />
-      <path d="M64 0 L64 12 L10 64 L0 64 L0 50 Z" fill="url(#esc-beam)" />
-      {mood === "closed" ? (
-        <g stroke="#ffc247" strokeWidth="4.5" strokeLinecap="round" fill="none">
-          <path d="M14 38 q6 6 12 0" />
-          <path d="M38 38 q6 6 12 0" />
-        </g>
-      ) : (
-        <g>
-          <ellipse cx="20" cy="37" rx="8" ry={mood === "wide" ? 12 : 10} fill="#ffc247" />
-          <ellipse cx="44" cy="37" rx="8" ry={mood === "wide" ? 12 : 10} fill="#ffc247" />
-          <circle cx="22" cy="33" r="3.6" fill="#0a0a12" />
-          <circle cx="46" cy="33" r="3.6" fill="#0a0a12" />
-        </g>
-      )}
+      <path d="M64 0 L64 12 L10 64 L0 64 L0 50 Z" fill="url(#r35-beam)" />
+      <path d="M29 43 H60 V51 H29 Z" fill="#ffc247" /><rect x="41.7" y="45" width="2.6" height="2.4" rx=".6" fill="#0a0a12" /><rect x="48.7" y="45" width="2.6" height="2.4" rx=".6" fill="#0a0a12" /><rect x="55.7" y="45" width="2.6" height="2.4" rx=".6" fill="#0a0a12" />
+      <g className={spin ? "reel-spin" : undefined}>
+        <circle cx="29" cy="29" r="21" fill="#ffc247" /><circle cx="29" cy="29" r="18" fill="none" stroke="#0a0a12" strokeOpacity=".18" strokeWidth="1.2" /><circle cx="29.0" cy="17.5" r="5.4" fill="#0a0a12" /><circle cx="39.9" cy="25.4" r="5.4" fill="#0a0a12" /><circle cx="35.8" cy="38.3" r="5.4" fill="#0a0a12" /><circle cx="22.2" cy="38.3" r="5.4" fill="#0a0a12" /><circle cx="18.1" cy="25.4" r="5.4" fill="#0a0a12" /><circle cx="29" cy="29" r="3.4" fill="#0a0a12" />
+      </g>
     </svg>
   );
 }
@@ -33,7 +25,7 @@ export function Logo({ size = 30 }: { size?: number }) {
     <span className="inline-flex items-center gap-2">
       <Mark size={size} />
       <span className="font-display text-[1.35rem] font-extrabold tracking-tight text-cream">
-        escurinho
+        rolo<span className="text-amber"> 35</span>
       </span>
     </span>
   );
