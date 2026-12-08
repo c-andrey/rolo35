@@ -58,6 +58,8 @@ export function route<P = Record<string, string>>(fn: Handler<P>, opts: { auth?:
 export function authed<P = Record<string, string>>(fn: AuthedHandler<P>) {
   return route<P>(async ({ req, params, user }) => {
     if (!user) throw new HttpError(401, "Faça login para continuar");
+    // freio geral contra spam/scripts: 120 escritas por minuto por conta
+    if (MUTATING.has(req.method)) rateLimit("w:" + user.id, 120, 60_000);
     return fn({ req, params, user });
   });
 }

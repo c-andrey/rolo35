@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BR_PROVIDERS } from "@claquete/shared";
 import { api, ApiError } from "@/lib/api";
 import { Avatar } from "@/components/ui";
+import { Importer } from "./importer";
 
 const COLORS = ["#e8a33d", "#d9534f", "#5bc0de", "#7cb342", "#ab47bc", "#ff7043", "#26a69a", "#5c6bc0", "#ec407a"];
 
@@ -51,6 +52,11 @@ export function Settings({ user }: { user: { displayName: string; bio: string | 
           <input name="next" type="password" placeholder="Nova senha (8+)" className="input flex-1" required minLength={8} autoComplete="new-password" />
           <button className="btn btn-ghost">Alterar</button>
         </form>
+      </section>
+
+      <section className="card space-y-3 p-5">
+        <h2 className="label">Importar histórico</h2>
+        <Importer />
       </section>
 
       <section className="card space-y-3 p-5">

@@ -2,6 +2,7 @@
 // Tudo aqui é puro TypeScript, sem dependências: os dois lados importam o código-fonte.
 
 export * from "./types";
+export * from "./csv";
 
 /** Aspectos avaliados em "Notas por aspecto" (1–5 cada). Alimentam o DNA Cinéfilo. */
 export const DIMENSIONS = [
