@@ -1,0 +1,17 @@
+# Site do Claquete para o repo edge-proxy (conf/sites/claquete.caddy) — NÃO é lido por este repo.
+# A web entra na rede "edge" com o alias "claquete" (compose.proxy.yaml).
+#
+# Enquanto não houver domínio: porta 8082 por IP (precisa expor "8082:8082" no compose do edge-proxy).
+# Com domínio: troque o bloco por `claquete.com.br, www.claquete.com.br { ... }` (TLS automático)
+# e ajuste a Variable SITE_URL no GitHub.
+
+http://187.77.254.161:8082 {
+	encode zstd gzip
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	reverse_proxy claquete:3200 {
+		lb_try_duration 10s
+	}
+}

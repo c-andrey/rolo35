@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Claquete 🎬
 
-## Getting Started
+Diário de cinema brasileiro — web, app (iOS/Android) e painel administrativo.
+Registre filmes, avalie, escreva resenhas, monte listas e siga pessoas — e use o que só tem aqui:
 
-First, run the development server:
+| Feature | O que faz |
+|---|---|
+| ⚔️ **Duelos** | Ranking pessoal por comparação “A ou B?” (Elo), em vez de só estrelas |
+| 🧬 **Notas por aspecto + DNA cinéfilo** | Roteiro, atuação, direção, fotografia, trilha e ritmo (1–5) → radar comparado à comunidade, arquétipo, gêneros, décadas, diretores, “contra a maré” |
+| 🌙 **Humor + Pra hoje** | Como você chegou/saiu de cada filme; recomendação por humor, tempo disponível, companhia e streamings que você assina |
+| ⏱️ **Momentos** | Notas presas a um minuto do filme, com **escudo de spoiler** (só aparece o que você já viu) e curva de reações |
+| 🎟️ **Cineclubes** | Grupos com convite, votação por aprovação, sessão marcada e sugestões vindas das watchlists de todos |
+| 🌍 **Passaporte + Desafios** | Carimbos por país/continente de produção e 12 desafios com progresso |
+| 🤝 **Compatibilidade** | % de gosto em comum entre duas pessoas + “almas gêmeas cinéfilas” |
+| ↻ **Reassistidas** | Como sua nota para o mesmo filme mudou ao longo dos anos |
+| 📅 **Retrospectiva** | Resumo anual grátis para todos |
+
+Detalhes do produto e do posicionamento em [docs/PRODUTO.md](docs/PRODUTO.md).
+
+## Stack
+
+- `apps/web` — **Next.js 16** (App Router): site, **API REST `/api/v1`** (a mesma que o app usa) e **painel `/admin`**
+- `apps/mobile` — **Expo SDK 58** (React Native + Expo Router), login por token Bearer no SecureStore
+- `packages/shared` — tipos e constantes comuns (humores, aspectos, desafios, gêneros, streamings)
+- **PostgreSQL 17** + **Drizzle ORM** (migrations SQL versionadas em `apps/web/drizzle`)
+- Dados de filmes: **TMDB** (com cache em Postgres; sem chave → modo demonstração)
+- Deploy: Docker Compose na VPS via **GitHub Actions** (`.github/workflows/deploy.yml`), backup diário do banco
+
+## Rodando local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker run -d --name claquete-pg -e POSTGRES_USER=claquete -e POSTGRES_PASSWORD=claquete -e POSTGRES_DB=claquete -p 127.0.0.1:5433:5432 postgres:17-alpine
+npm install
+npm run db:migrate
+npm run db:seed        # opcional: 6 usuários de exemplo (ana, bruno…; senha claquete123), ana = admin
+npm run dev            # http://localhost:3200
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Com Docker Compose (web + banco, como em produção): `docker compose up -d --build` → http://127.0.0.1:3200
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+App:
+```bash
+cd apps/mobile && npm install
+EXPO_PUBLIC_API_URL=http://SEU-IP-NA-REDE:3200 npx expo start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+O **primeiro usuário cadastrado** numa base nova vira admin.
 
-## Learn More
+## Testes
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run typecheck && npm run lint -w @claquete/web && npm test   # unitários
+BASE=http://localhost:3200 scripts/smoke.sh                       # API ponta a ponta (cria um usuário de teste)
+node scripts/shots.mjs http://localhost:3200 /tmp/shots ana:claquete123 / /duelos /admin   # screenshots desktop+mobile
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Veja [docs/DEPLOY.md](docs/DEPLOY.md) — checklist do que criar no GitHub, na VPS e no TMDB.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.

@@ -1,0 +1,48 @@
+# Claquete — web/API + Postgres.
+#   docker compose up -d --build        # http://127.0.0.1:3200 (sem TMDB_API_KEY = modo demonstração)
+#   docker compose logs -f web
+# Na VPS a web também entra na rede "edge" do proxy de borda (compose.proxy.yaml, ligado pelo deploy).
+name: claquete
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: claquete
+      POSTGRES_DB: claquete
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-claquete-dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claquete -d claquete"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  web:
+    build: .
+    image: claquete-web:latest
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://claquete:${POSTGRES_PASSWORD:-claquete-dev}@db:5432/claquete
+      PORT: 3200
+      HOSTNAME: 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # só localhost; o tráfego público chega pelo edge-proxy na rede "edge"
+      - "${BIND_ADDR:-127.0.0.1}:${APP_PORT:-3200}:3200"
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  pgdata:

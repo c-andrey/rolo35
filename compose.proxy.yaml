@@ -1,0 +1,13 @@
+# Override: liga a web à rede Docker do proxy de borda (repo edge-proxy, Caddy) com o alias "claquete".
+# O deploy liga isto sozinho quando a rede "edge" existe na VPS.
+services:
+  web:
+    networks:
+      default:
+      proxy:
+        aliases: [claquete]
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-edge}

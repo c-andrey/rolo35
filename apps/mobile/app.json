@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Claquete",
+    "slug": "claquete",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "br.com.claquete.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0e0c0a",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "br.com.claquete.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "scheme": "claquete",
+    "backgroundColor": "#0e0c0a",
+    "splash": {
+      "backgroundColor": "#0e0c0a",
+      "resizeMode": "contain"
+    },
+    "extra": {
+      "apiUrl": "http://187.77.254.161:8082"
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

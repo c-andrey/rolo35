@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+/* Claquete — tema "sala escura": preto quente, creme e âmbar de claquete. */
+@theme {
+  --color-ink: #0e0c0a;
+  --color-ink-2: #17130f;
+  --color-ink-3: #221c16;
+  --color-line: #2f271f;
+  --color-cream: #f3e9da;
+  --color-mute: #a89a87;
+  --color-dim: #6f6353;
+  --color-amber: #f0a830;
+  --color-amber-2: #ffcf73;
+  --color-rust: #d65a3a;
+  --color-teal: #4fb3a5;
+  --color-plum: #9b6bd1;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* grão de película bem sutil no fundo */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+main,
+header,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--color-amber);
+  color: #1a1206;
+}
+.btn-primary:hover {
+  background: var(--color-amber-2);
+}
+.btn-ghost {
+  border: 1px solid var(--color-line);
+  color: var(--color-cream);
+}
+.btn-ghost:hover {
+  border-color: var(--color-amber);
+  color: var(--color-amber-2);
+}
+.btn-on {
+  border-color: var(--color-amber);
+  background: color-mix(in oklab, var(--color-amber) 16%, transparent);
+  color: var(--color-amber-2);
+}
+
+.card {
+  background: var(--color-ink-2);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+}
+
+.input {
+  width: 100%;
+  background: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: 0.7rem;
+  padding: 0.6rem 0.8rem;
+  color: var(--color-cream);
+  outline: none;
+}
+.input:focus {
+  border-color: var(--color-amber);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-amber) 20%, transparent);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+  color: var(--color-mute);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chip:hover {
+  color: var(--color-cream);
+  border-color: var(--color-dim);
+}
+.chip[data-on="true"] {
+  border-color: var(--color-amber);
+  color: var(--color-amber-2);
+  background: color-mix(in oklab, var(--color-amber) 14%, transparent);
+}
+
+.label {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+  font-weight: 600;
+}
+
+/* faixa diagonal de claquete */
+.clap-stripes {
+  background: repeating-linear-gradient(-45deg, var(--color-cream) 0 10px, var(--color-ink) 10px 20px);
+}
+
+.scroll-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(110px, 140px);
+  gap: 0.9rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 0.5rem;
+}
+
+.prose-review p + p {
+  margin-top: 0.8em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

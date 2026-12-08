@@ -1,0 +1,71 @@
+name: Backup do Postgres
+
+# Todo dia: pg_dump na VPS (formato custom), mantido 14 dias em /srv/claquete/backups.
+# Se o secret BACKUP_PASSPHRASE existir, uma cópia CIFRADA (gpg AES256) também vai como artifact
+# do GitHub por 30 dias — fora da VPS. Sem o secret, nada com dados pessoais sai da VPS.
+# Restaurar: gpg -d claquete-AAAA-MM-DD.dump.gpg > x.dump && docker compose exec -T db pg_restore -U claquete -d claquete --clean < x.dump
+
+on:
+  schedule:
+    - cron: '20 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: backup-claquete
+  cancel-in-progress: false
+
+env:
+  APP_DIR: /srv/claquete
+  VPS_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJgvJ2QRDoH0CC76vCr6vFkUbs03MvNycU8buc3zSe+3
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Configure SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          HOST_ENTRY=$([ "${VPS_PORT:-22}" = 22 ] && echo "$VPS_HOST" || echo "[$VPS_HOST]:$VPS_PORT")
+          echo "$HOST_ENTRY $VPS_HOST_KEY" >> ~/.ssh/known_hosts
+          printf 'Host *\n  ConnectTimeout 20\n  ConnectionAttempts 4\n  ServerAliveInterval 30\n' >> ~/.ssh/config
+
+      - name: pg_dump na VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          STAMP=$(date -u +%Y-%m-%d); echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          ssh -p "${VPS_PORT:-22}" -o BatchMode=yes "$VPS_USER@$VPS_HOST" "APP_DIR='$APP_DIR' STAMP='$STAMP' bash -s" <<'EOF'
+          set -euo pipefail
+          cd "$APP_DIR"; mkdir -p backups; chmod 700 backups
+          docker compose exec -T db pg_dump -U claquete -d claquete -Fc </dev/null > "backups/claquete-$STAMP.dump"
+          test -s "backups/claquete-$STAMP.dump"
+          find backups -name 'claquete-*.dump' -mtime +14 -delete
+          ls -la backups | tail -3
+          EOF
+
+      - name: Cópia cifrada fora da VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then echo "::notice::sem BACKUP_PASSPHRASE: backup fica só na VPS"; exit 0; fi
+          scp -P "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST:$APP_DIR/backups/claquete-$STAMP.dump" x.dump
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o "claquete-$STAMP.dump.gpg" x.dump
+          rm x.dump
+          echo "UPLOAD=1" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: env.UPLOAD == '1'
+        with:
+          name: claquete-db-${{ env.STAMP }}
+          path: claquete-*.dump.gpg
+          retention-days: 30
