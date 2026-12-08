@@ -16,6 +16,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <Link href="/admin" className="chip">Estatísticas</Link>
         <Link href="/admin/usuarios" className="chip">Usuários</Link>
         <Link href="/admin/denuncias" className="chip">Denúncias</Link>
+        <Link href="/admin/spoilers" className="chip">Spoilers (IA)</Link>
       </div>
       {children}
     </div>

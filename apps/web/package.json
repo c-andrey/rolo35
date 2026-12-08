@@ -14,13 +14,14 @@
     "test": "node --import tsx --test \"src/**/*.test.ts\" \"../../packages/shared/src/**/*.test.ts\""
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@claquete/shared": "*",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.1",
     "postgres": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zod": "^4.6.7",
-    "@claquete/shared": "*"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

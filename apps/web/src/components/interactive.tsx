@@ -4,12 +4,16 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { api, ApiError } from "@/lib/api";
 
-export function Spoiler({ children }: { children: React.ReactNode }) {
+export function Spoiler({ children, by, reason }: { children: React.ReactNode; by?: "author" | "ai" | "pending" | null; reason?: string | null }) {
   const [open, setOpen] = useState(false);
   if (open) return <>{children}</>;
+  const label =
+    by === "ai" ? `🤖 A IA detectou spoiler${reason ? `: ${reason.replace(/\.$/, "")}` : ""}`
+    : by === "pending" ? "⏳ Checando spoilers desta resenha…"
+    : "⚠️ Esta resenha tem spoilers";
   return (
-    <button onClick={() => setOpen(true)} className="w-full rounded-lg border border-dashed border-rust/40 bg-rust/5 px-3 py-2 text-left text-sm text-rust">
-      ⚠️ Esta resenha tem spoilers — toque para ler
+    <button onClick={() => setOpen(true)} className={`w-full rounded-lg border border-dashed px-3 py-2 text-left text-sm ${by === "pending" ? "border-line text-mute" : "border-rust/40 bg-rust/5 text-rust"}`}>
+      {label} <span className="whitespace-nowrap opacity-80">— toque para ler</span>
     </button>
   );
 }
@@ -104,6 +108,34 @@ export function ReportButton({ targetType, targetId }: { targetType: "log" | "co
     >
       denunciar
     </button>
+  );
+}
+
+/** Para o autor: a IA escondeu a resenha como spoiler — pedir revisão manda para a moderação. */
+export function SpoilerAppeal({ logId, reason }: { logId: number; reason: string | null }) {
+  const [sent, setSent] = useState(false);
+  return (
+    <div className="mb-4 rounded-lg border border-rust/30 bg-rust/5 p-3 text-sm">
+      <p className="text-cream">🤖 A análise automática marcou sua resenha como spoiler{reason ? ` (${reason.replace(/\.$/, "")})` : ""}.</p>
+      <p className="mt-1 text-mute">Ela continua publicada, mas aparece escondida atrás do “toque para ler” para os outros.</p>
+      {sent ? (
+        <p className="mt-2 text-xs text-teal">Pedido enviado. A moderação vai revisar.</p>
+      ) : (
+        <button
+          className="mt-2 text-xs text-amber-2 hover:underline"
+          onClick={async () => {
+            try {
+              await api("/reports", { body: { targetType: "log", targetId: String(logId), reason: "Contestação de spoiler: o autor diz que não é spoiler" } });
+              setSent(true);
+            } catch (e) {
+              alert(e instanceof ApiError ? e.message : "Erro ao enviar");
+            }
+          }}
+        >
+          Não é spoiler? Pedir revisão
+        </button>
+      )}
+    </div>
   );
 }
 

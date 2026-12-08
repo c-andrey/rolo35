@@ -45,5 +45,6 @@ cd apps/mobile && npx tsc --noEmit && CI=1 npx expo export --platform android   
 | Cineclubes | `src/server/clubs.ts`, `app/cineclubes/*`, `apps/mobile/app/cineclube*` |
 | Gamificação (XP, níveis, sequência, missões, liga) | regras em `packages/shared/src/game.ts` (+ teste), cálculo em `src/server/game.ts`, `app/progresso/*`, `components/xp-toast.tsx`, card no perfil do app |
 | Identidade visual | `app/globals.css` (@theme), `components/logo.tsx` (`Mark`), `app/icon.svg`, `apps/mobile/src/ui.tsx` (C), `apps/mobile/assets/*` |
+| Spoiler por IA | `src/server/spoilers.ts` (fila em `logs.spoiler_ai`, worker iniciado em `src/instrumentation.ts`), `components/interactive.tsx` (`Spoiler`, `SpoilerAppeal`), `app/admin/spoilers/*`, `ReviewText` no app |
 | Admin | `src/server/admin.ts`, `app/admin/*` |
 | Deploy | `Dockerfile`, `docker/entrypoint.sh`, `compose*.yaml`, `.github/workflows/*`, `deploy/claquete.caddy` |

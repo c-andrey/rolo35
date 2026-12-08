@@ -119,7 +119,13 @@ export const logs = pgTable(
     liked: boolean("liked").notNull().default(false),
     rewatch: boolean("rewatch").notNull().default(false),
     review: text("review"),
-    spoilers: boolean("spoilers").notNull().default(false),
+    spoilers: boolean("spoilers").notNull().default(false), // marcado pelo autor
+    // Análise de spoiler por IA (src/server/spoilers.ts): null = sem análise, pending, clean, spoiler, error.
+    spoilerAi: text("spoiler_ai"),
+    spoilerAiReason: text("spoiler_ai_reason"),
+    spoilerAiBy: text("spoiler_ai_by"), // modelo que decidiu, ou "admin"
+    spoilerAiAt: timestamp("spoiler_ai_at", { withTimezone: true }),
+    spoilerAiTries: smallint("spoiler_ai_tries").notNull().default(0),
     moodBefore: text("mood_before"),
     moodAfter: text("mood_after"),
     dims: jsonb("dims").$type<Record<string, number>>().notNull().default({}),
@@ -131,6 +137,7 @@ export const logs = pgTable(
     index("logs_user_idx").on(t.userId, t.watchedOn),
     index("logs_film_idx").on(t.filmId),
     index("logs_created_idx").on(t.createdAt),
+    index("logs_spoiler_ai_idx").on(t.spoilerAi),
   ],
 );
 

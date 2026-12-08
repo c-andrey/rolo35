@@ -3,7 +3,7 @@ import { FlatList, Pressable, RefreshControl, ScrollView, View } from "react-nat
 import { useRouter } from "expo-router";
 import { starsText, type FilmSummary, type LogEntry } from "@claquete/shared";
 import { api } from "../../src/api";
-import { Avatar, C, Card, Poster, T, s } from "../../src/ui";
+import { Avatar, C, Card, Poster, ReviewText, T, s } from "../../src/ui";
 
 export default function Home() {
   const router = useRouter();
@@ -49,7 +49,7 @@ export default function Home() {
             <View style={s.row}><Avatar name={l.user.displayName} color={l.user.avatarColor} size={20} /><T style={{ fontWeight: "700" }}>{l.user.displayName}</T></View>
             <T variant="h2" style={{ fontSize: 16 }}>{l.film.title} <T variant="small">{l.film.year}</T></T>
             <T style={{ color: C.amber }}>{starsText(l.rating)} {l.liked ? <T style={{ color: C.rust }}>♥</T> : null}</T>
-            {l.review ? <T numberOfLines={4} style={{ color: C.cream }}>{l.spoilers ? "⚠️ Contém spoilers" : l.review}</T> : null}
+            <ReviewText log={l} lines={4} />
           </View>
         </Card>
       )}

@@ -5,6 +5,7 @@ import { db } from "./db";
 import { badRequest, forbidden, notFound } from "./http";
 import { ensureFilm, posterUrl } from "./tmdb";
 import { ensureElo } from "./duels";
+import { queueSpoilerCheck } from "./spoilers";
 
 const dimKeys = DIMENSIONS.map((d) => d.key) as [string, ...string[]];
 
@@ -43,6 +44,7 @@ export async function createLog(userId: string, input: LogInput) {
   // assistiu → sai da watchlist e entra no pool de duelos
   await db.execute(dsql`delete from watchlist where user_id = ${userId} and film_id = ${input.filmId}`);
   await ensureElo(userId, input.filmId, input.rating ?? null);
+  if (review) await queueSpoilerCheck(Number(row.id));
   return { id: Number(row.id) };
 }
 
@@ -68,6 +70,7 @@ export async function updateLog(userId: string, id: number, input: Partial<LogIn
   if (input.dims !== undefined) sets.push(dsql`dims = ${JSON.stringify(input.dims)}::jsonb`);
   if (input.venue !== undefined) sets.push(dsql`venue = ${input.venue}`);
   if (sets.length) await db.execute(dsql`update logs set ${dsql.join(sets, dsql`, `)} where id = ${id}`);
+  if (input.review !== undefined || input.spoilers !== undefined) await queueSpoilerCheck(id);
   return { id };
 }
 
@@ -86,6 +89,8 @@ type LogRow = {
   rewatch: boolean;
   review: string | null;
   spoilers: boolean;
+  spoiler_ai: string | null;
+  spoiler_ai_reason: string | null;
   mood_before: string | null;
   mood_after: string | null;
   dims: Record<string, number>;
@@ -105,7 +110,15 @@ type LogRow = {
   comments: number;
 };
 
-function mapLog(r: LogRow): LogEntry {
+/** Quem vê a resenha escondida: marcação do autor, veredito da IA, ou análise ainda pendente (menos para o próprio autor). */
+function spoilerState(r: LogRow, viewerId: string | null): Pick<LogEntry, "spoilers" | "spoilerBy" | "spoilerReason"> {
+  if (r.spoilers) return { spoilers: true, spoilerBy: "author", spoilerReason: null };
+  if (r.spoiler_ai === "spoiler") return { spoilers: true, spoilerBy: "ai", spoilerReason: r.spoiler_ai_reason };
+  if (r.spoiler_ai === "pending" && r.u_id !== viewerId) return { spoilers: true, spoilerBy: "pending", spoilerReason: null };
+  return { spoilers: false, spoilerBy: null, spoilerReason: null };
+}
+
+function mapLog(r: LogRow, viewerId: string | null): LogEntry {
   return {
     id: Number(r.id),
     user: { id: r.u_id, handle: r.u_handle, displayName: r.u_name, bio: r.u_bio, avatarColor: r.u_color },
@@ -115,7 +128,7 @@ function mapLog(r: LogRow): LogEntry {
     liked: r.liked,
     rewatch: r.rewatch,
     review: r.review,
-    spoilers: r.spoilers,
+    ...spoilerState(r, viewerId),
     moodBefore: r.mood_before,
     moodAfter: r.mood_after,
     dims: r.dims ?? {},
@@ -130,7 +143,7 @@ function mapLog(r: LogRow): LogEntry {
 /** Consulta base de registros com autor, filme e contadores. `where` recebe aliases l (logs), u, f. */
 export async function queryLogs(where: SQL, viewerId: string | null, opts: { limit?: number; offset?: number; order?: SQL } = {}) {
   const rows = await db.execute<LogRow>(dsql`
-    select l.id, l.watched_on::text as watched_on, l.rating, l.liked, l.rewatch, l.review, l.spoilers, l.mood_before, l.mood_after,
+    select l.id, l.watched_on::text as watched_on, l.rating, l.liked, l.rewatch, l.review, l.spoilers, l.spoiler_ai, l.spoiler_ai_reason, l.mood_before, l.mood_after,
       l.dims, l.venue, l.created_at,
       u.id as u_id, u.handle as u_handle, u.display_name as u_name, u.bio as u_bio, u.avatar_color as u_color,
       f.id as f_id, f.title as f_title, f.year as f_year, f.poster_path as f_poster,
@@ -143,7 +156,7 @@ export async function queryLogs(where: SQL, viewerId: string | null, opts: { lim
     where l.hidden_at is null and u.banned_at is null and (${where})
     order by ${opts.order ?? dsql`l.watched_on desc, l.id desc`}
     limit ${opts.limit ?? 30} offset ${opts.offset ?? 0}`);
-  return rows.map(mapLog);
+  return rows.map((r) => mapLog(r, viewerId));
 }
 
 export async function getLog(id: number, viewerId: string | null) {
@@ -167,7 +180,7 @@ export function feed(viewerId: string, page = 1) {
 
 /** Resenhas recentes de toda a comunidade (para quem ainda não segue ninguém). */
 export function recentReviews(viewerId: string | null, limit = 20) {
-  return queryLogs(dsql`l.review is not null and not l.spoilers`, viewerId, { limit, order: dsql`l.created_at desc` });
+  return queryLogs(dsql`l.review is not null and not l.spoilers and l.spoiler_ai is distinct from 'spoiler' and l.spoiler_ai is distinct from 'pending'`, viewerId, { limit, order: dsql`l.created_at desc` });
 }
 
 export function filmReviews(filmId: number, viewerId: string | null, sort: "popular" | "recent" = "popular") {

@@ -20,6 +20,7 @@ Em **Settings → Environments → production → secrets**:
 | `VPS_SSH_KEY` | a mesma chave privada usada no Gamedle (par `~/.ssh/vps_deploy_actions`) |
 | `VPS_PORT` | opcional |
 | `TMDB_API_KEY` | chave do TMDB (sem ela produção roda em **modo demo**) |
+| `ANTHROPIC_API_KEY` | opcional: liga a análise de spoiler das resenhas por IA (console.anthropic.com → API Keys) |
 | `BACKUP_PASSPHRASE` | opcional: senha para a cópia cifrada do banco ir como artifact |
 
 **Variables** (opcional): `SITE_URL` (padrão `http://187.77.254.161:8082` até ter domínio).

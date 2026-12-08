@@ -1,4 +1,5 @@
 // Peças visuais do app — mesma identidade "sala de projeção" da web.
+import { useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View, type TextProps, type ViewStyle } from "react-native";
 import { useRouter } from "expo-router";
 import type { FilmSummary } from "@claquete/shared";
@@ -57,6 +58,22 @@ export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPr
   return (
     <Pressable onPress={onPress} style={[s.chip, on && { borderColor: C.amber, backgroundColor: "rgba(240,168,48,0.15)" }]}>
       <Text style={{ color: on ? C.amber2 : C.mute, fontSize: 13 }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Resenha com escudo de spoiler (autor marcou, IA detectou ou análise em andamento): toque para ler. */
+export function ReviewText({ log, lines }: { log: { review: string | null; spoilers: boolean; spoilerBy?: string | null; spoilerReason?: string | null }; lines?: number }) {
+  const [open, setOpen] = useState(false);
+  if (!log.review) return null;
+  if (!log.spoilers || open) return <T numberOfLines={open ? undefined : lines} style={{ color: C.cream }}>{log.review}</T>;
+  const label =
+    log.spoilerBy === "ai" ? `🤖 A IA detectou spoiler${log.spoilerReason ? `: ${log.spoilerReason.replace(/\.$/, "")}` : ""}`
+    : log.spoilerBy === "pending" ? "⏳ Checando spoilers…"
+    : "⚠️ Contém spoilers";
+  return (
+    <Pressable onPress={() => setOpen(true)} style={{ borderWidth: 1, borderStyle: "dashed", borderColor: C.rust, borderRadius: 8, padding: 8 }}>
+      <T variant="small" style={{ color: log.spoilerBy === "pending" ? C.mute : C.rust }}>{label} — toque para ler</T>
     </Pressable>
   );
 }

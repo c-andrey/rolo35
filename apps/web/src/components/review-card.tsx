@@ -60,7 +60,7 @@ export function ReviewCard({ log, viewerId, showFilm = true }: { log: LogEntry; 
           </Link>
           <MoodBadges log={log} />
         </div>
-        {text && (log.spoilers ? <Spoiler>{text}</Spoiler> : text)}
+        {text && (log.spoilers ? <Spoiler by={log.spoilerBy} reason={log.spoilerReason}>{text}</Spoiler> : text)}
         <div className="mt-2 flex items-center gap-4">
           <LikeButton logId={log.id} liked={log.likedByMe} likes={log.likes} canLike={!!viewerId} />
           <Link href={`/registro/${log.id}#comentarios`} className="text-xs text-mute hover:text-cream">

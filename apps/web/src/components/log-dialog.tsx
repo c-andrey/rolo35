@@ -147,7 +147,7 @@ function LogForm({ film, onDone }: { film: FilmSummary; runtime?: number | null;
         <textarea className="input min-h-28" placeholder="Escreva uma resenha (opcional)…" value={review} maxLength={10000} onChange={(e) => setReview(e.target.value)} />
         {review && (
           <label className="flex items-center gap-2 text-sm text-mute">
-            <input type="checkbox" checked={spoilers} onChange={(e) => setSpoilers(e.target.checked)} className="accent-amber" /> Contém spoilers
+            <input type="checkbox" checked={spoilers} onChange={(e) => setSpoilers(e.target.checked)} className="accent-amber" /> Contém spoilers <span className="text-dim">(se esquecer, uma IA confere e esconde pra você)</span>
           </label>
         )}
 

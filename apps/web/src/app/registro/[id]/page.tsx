@@ -7,7 +7,7 @@ import { HttpError } from "@/server/http";
 import { ReviewCard } from "@/components/review-card";
 import { Poster, SectionTitle, formatDate } from "@/components/ui";
 import { Comments } from "@/components/comments";
-import { DeleteButton } from "@/components/interactive";
+import { DeleteButton, SpoilerAppeal } from "@/components/interactive";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +32,7 @@ export default async function LogPage(props: PageProps<"/registro/[id]">) {
         <p className="label">
           Registro de <Link href={`/u/${log.user.handle}`} className="text-amber-2">{log.user.displayName}</Link> · {formatDate(log.watchedOn)}
         </p>
+        {user?.id === log.user.id && log.spoilerBy === "ai" && <SpoilerAppeal logId={log.id} reason={log.spoilerReason} />}
         <ReviewCard log={{ ...log, review: log.review }} viewerId={user?.id ?? null} showFilm />
         {dims.length > 0 && (
           <div className="card mb-6 grid grid-cols-2 gap-2 p-4 text-sm sm:grid-cols-3">

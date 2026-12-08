@@ -15,6 +15,13 @@
       "when": 1796726334693,
       "tag": "0001_charming_spitfire",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796732848256,
+      "tag": "0002_chilly_sally_floyd",
+      "breakpoints": true
     }
   ]
 }

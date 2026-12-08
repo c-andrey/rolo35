@@ -69,6 +69,16 @@ Atividade vem de `activity_days` (1 linha por usuário/dia/plataforma, gravada n
 ## Importação de histórico
 Em Configurações → "Importar histórico": aceita os CSVs exportados pelo Letterboxd (diary, watched, ratings, watchlist), Filmow e planilhas com título/ano/nota/data. Casa por título + ano no TMDB, não duplica (mesmo filme + data) e lista o que não foi encontrado. Reduz o custo de troca de quem já usa outro app.
 
+## Spoiler por IA
+
+Toda resenha nova ou editada (com 20+ caracteres e sem a marcação “contém spoilers” do autor) entra numa fila
+(`logs.spoiler_ai = pending`). Um worker no próprio servidor manda título, ano, sinopse e o texto para o Claude, que
+responde `{spoiler, reason}` em JSON validado. Enquanto está pendente, quem não é o autor vê a resenha atrás do
+“toque para ler”; se a IA achar spoiler, continua assim com o motivo (“Conta quem morre.”, sem revelar nada).
+O autor vê o aviso e pode pedir revisão (vira denúncia “Contestação de spoiler”); o admin corrige em `/admin/spoilers`.
+Falhou 5 vezes = “error” (não esconde). Sem `ANTHROPIC_API_KEY`, nada é analisado. Modelo: `SPOILER_MODEL`
+(padrão `claude-opus-5-5`, esforço baixo). A página de privacidade avisa do envio do texto ao provedor.
+
 ## Gamificação
 Tudo derivado do que a pessoa já faz (sem contador que dê para inflar): XP por ação com **limites diários**
 (10 filmes, 10 Momentos, 40 duelos por dia — importação de CSV não vira atalho de nível), 10 níveis com nomes de
