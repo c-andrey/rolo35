@@ -1,5 +1,5 @@
 # Claquete — web/API + Postgres.
-#   docker compose up -d --build        # http://127.0.0.1:3200 (sem TMDB_API_KEY = modo demonstração)
+#   docker compose up -d --build        # http://127.0.0.1:3230 (sem TMDB_API_KEY = modo demonstração)
 #   docker compose logs -f web
 # Na VPS a web também entra na rede "edge" do proxy de borda (compose.proxy.yaml, ligado pelo deploy).
 name: claquete
@@ -39,7 +39,7 @@ services:
         condition: service_healthy
     ports:
       # só localhost; o tráfego público chega pelo edge-proxy na rede "edge"
-      - "${BIND_ADDR:-127.0.0.1}:${APP_PORT:-3200}:3200"
+      - "${BIND_ADDR:-127.0.0.1}:${APP_PORT:-3230}:3200"
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }

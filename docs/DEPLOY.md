@@ -65,4 +65,4 @@ cópia cifrada também fica 30 dias como artifact do GitHub. Restauração descr
 
 ## Portas na VPS
 
-`127.0.0.1:3200` (web, só localhost; público via edge-proxy). O Postgres não expõe porta.
+`127.0.0.1:3230` (web, porta do host; 3200 dentro do contêiner, só localhost; público via edge-proxy). O Postgres não expõe porta.
