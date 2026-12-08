@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { progress } from "@/server/game";
+import { Mark } from "@/components/logo";
 import { currentUser } from "@/server/auth";
 import { feed, recentReviews } from "@/server/diary";
 import { trending } from "@/server/tmdb";
@@ -19,7 +21,8 @@ const FEATURES = [
   { icon: "🌍", title: "Passaporte", text: "Carimbos de cada país e continente que você visitou pela tela, com desafios para ir mais longe.", href: "/entrar?next=/" },
 ];
 
-export default async function Home() {
+export default async function Home(props: PageProps<"/">) {
+  const page = Math.max(1, Math.min(50, Number((await props.searchParams).p) || 1));
   const user = await currentUser();
   const [trend, reviews, lists] = await Promise.all([trending().catch(() => []), recentReviews(user?.id ?? null, 8), recentLists(6)]);
 
@@ -76,7 +79,7 @@ export default async function Home() {
     );
   }
 
-  const [items, clubs] = await Promise.all([feed(user.id), myClubs(user.id)]);
+  const [items, clubs, prog] = await Promise.all([feed(user.id, page), myClubs(user.id), progress(user.id)]);
   return (
     <div className="space-y-12">
       <section className="flex flex-wrap items-end justify-between gap-4">
@@ -91,11 +94,15 @@ export default async function Home() {
         </div>
       </section>
 
-      <TrendingRow films={trend} />
+      {page === 1 && <TrendingRow films={trend} />}
+
+      <div className="lg:hidden">
+        <ProgressCard p={prog} />
+      </div>
 
       <div className="grid gap-10 lg:grid-cols-[1fr_300px]">
         <section>
-          <SectionTitle>Da sua rede</SectionTitle>
+          <SectionTitle>{page > 1 ? `Da sua rede · página ${page}` : "Da sua rede"}</SectionTitle>
           {items.length ? (
             items.map((r) => <ReviewCard key={r.id} log={r} viewerId={user.id} />)
           ) : (
@@ -104,7 +111,13 @@ export default async function Home() {
               <Link href="/busca" className="text-amber-2 hover:underline">comece buscando</Link>.
             </Empty>
           )}
-          {reviews.length > 0 && items.length < 5 && (
+          {(items.length === 30 || page > 1) && (
+            <nav className="mt-6 flex justify-between gap-3" aria-label="Paginação do feed">
+              {page > 1 ? <Link href={page === 2 ? "/" : `/?p=${page - 1}`} className="btn btn-ghost">← Mais recentes</Link> : <span />}
+              {items.length === 30 && <Link href={`/?p=${page + 1}`} className="btn btn-ghost">Mais antigos →</Link>}
+            </nav>
+          )}
+          {page === 1 && reviews.length > 0 && items.length < 5 && (
             <div className="mt-10">
               <SectionTitle>Resenhas da comunidade</SectionTitle>
               {reviews.map((r) => (
@@ -114,6 +127,9 @@ export default async function Home() {
           )}
         </section>
         <aside className="space-y-8">
+          <div className="hidden lg:block">
+            <ProgressCard p={prog} />
+          </div>
           <div>
             <SectionTitle href="/cineclubes">Seus cineclubes</SectionTitle>
             {clubs.length ? (
@@ -162,6 +178,34 @@ function TrendingRow({ films }: { films: Awaited<ReturnType<typeof trending>> })
         ))}
       </div>
     </section>
+  );
+}
+
+function ProgressCard({ p }: { p: Awaited<ReturnType<typeof progress>> }) {
+  const open = p.missions.filter((m) => !m.claimed);
+  const ready = p.missions.filter((m) => m.done && !m.claimed).length;
+  return (
+    <Link href="/progresso" className="card block p-4 transition hover:border-amber/50">
+      <div className="flex items-center gap-3">
+        <Mark size={44} mood={ready ? "wide" : "open"} />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-mute">Nível {p.level.level}</p>
+          <p className="font-display truncate text-lg font-extrabold leading-tight">{p.level.title}</p>
+        </div>
+        <span className={`rounded-full px-2.5 py-1 text-sm font-bold ${p.streak.atRisk ? "bg-rust/20 text-rust" : "bg-ink-3"}`} title="Semanas seguidas com filme">
+          🔥 {p.streak.weeks}
+        </span>
+      </div>
+      <div className="xp-bar mt-3"><span style={{ width: `${Math.round(Math.min(1, p.level.progress) * 100)}%` }} /></div>
+      <p className="mt-2 text-xs text-mute">
+        {ready
+          ? `🎁 ${ready} ${ready === 1 ? "missão pronta" : "missões prontas"} para resgatar`
+          : open.length
+            ? `Missão: ${open[0].icon} ${open[0].description}`
+            : "Todas as missões da semana feitas!"}
+        {p.streak.atRisk && " · sequência em risco"}
+      </p>
+    </Link>
   );
 }
 

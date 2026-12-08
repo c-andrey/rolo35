@@ -1,4 +1,5 @@
 "use client";
+import { celebrate, type XpGain } from "./xp-toast";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { DIMENSIONS, MOODS_AFTER, MOODS_BEFORE, VENUES, type FilmSummary } from "@claquete/shared";
@@ -74,10 +75,11 @@ function LogForm({ film, onDone }: { film: FilmSummary; runtime?: number | null;
     setBusy(true);
     setErr(null);
     try {
-      await api("/logs", {
+      const res = await api<{ xp?: XpGain }>("/logs", {
         body: { filmId: film.id, watchedOn: date, rating, liked, review: review.trim() || null, spoilers, rewatch, moodBefore, moodAfter, venue, dims },
       });
       onDone();
+      celebrate(res.xp);
       router.refresh();
     } catch (e) {
       setErr(e instanceof ApiError ? e.message : "Erro ao salvar");

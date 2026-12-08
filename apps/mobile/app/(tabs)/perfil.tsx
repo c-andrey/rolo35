@@ -7,7 +7,56 @@ import { Avatar, Button, C, Card, T, s } from "../../src/ui";
 
 type Stats = { films: number; thisYear: number; hours: number; followers: number; following: number };
 type Dna = { archetype: { title: string; description: string }; genres: { name: string; count: number }[]; averageRating: number | null };
+type Progress = {
+  level: { level: number; title: string; xp: number; next: number; progress: number; nextTitle?: string };
+  weekXp: number;
+  streak: { weeks: number; best: number; atRisk: boolean; safeThisWeek: boolean };
+  missions: { key: string; title: string; description: string; icon: string; value: number; goal: number; done: boolean; claimed: boolean; xp: number }[];
+};
 type Ch = { key: string; title: string; icon: string; value: number; goal: number; done: boolean };
+
+function Bar({ value, color = C.amber }: { value: number; color?: string }) {
+  return (
+    <View style={{ height: 8, backgroundColor: C.ink3, borderRadius: 4, overflow: "hidden" }}>
+      <View style={{ height: 8, borderRadius: 4, width: `${Math.round(Math.min(1, value) * 100)}%`, backgroundColor: color }} />
+    </View>
+  );
+}
+
+/** Nível, sequência semanal e missões da semana (mesma regra da web: /api/v1/me/progress). */
+function ProgressCard({ p, onClaim }: { p: Progress; onClaim: (key: string) => void }) {
+  const { level, streak } = p;
+  return (
+    <Card>
+      <View style={[s.row, { justifyContent: "space-between" }]}>
+        <View style={{ flex: 1 }}>
+          <T variant="label">Nível {level.level}</T>
+          <T variant="h2" style={{ color: C.amber2 }}>{level.title}</T>
+        </View>
+        <View style={{ alignItems: "center", backgroundColor: streak.atRisk ? "#ef4f5a33" : C.ink3, borderRadius: 12, padding: 8, minWidth: 64 }}>
+          <T variant="h2">🔥 {streak.weeks}</T>
+          <T variant="small">{streak.weeks === 1 ? "semana" : "semanas"}</T>
+        </View>
+      </View>
+      <Bar value={level.progress} />
+      <T variant="small">
+        {level.xp} XP · faltam {level.next - level.xp}{level.nextTitle ? ` para ${level.nextTitle}` : ""} · {p.weekXp} nesta semana
+      </T>
+      {streak.atRisk && <T variant="small" style={{ color: C.rust }}>Registre um filme até domingo para manter a sequência.</T>}
+      <T variant="label" style={{ marginTop: 8 }}>Missões da semana</T>
+      {p.missions.map((m) => (
+        <View key={m.key} style={{ gap: 4, opacity: m.claimed ? 0.6 : 1 }}>
+          <View style={[s.row, { justifyContent: "space-between" }]}>
+            <T style={{ flex: 1 }}>{m.icon} {m.description}</T>
+            {m.claimed ? <T variant="small" style={{ color: C.teal }}>✓</T> : <T variant="small">{m.value}/{m.goal}</T>}
+          </View>
+          <Bar value={m.value / m.goal} color={m.claimed ? C.teal : C.amber} />
+          {m.done && !m.claimed && <Button title={`Resgatar +${m.xp} XP`} onPress={() => onClaim(m.key)} />}
+        </View>
+      ))}
+    </Card>
+  );
+}
 
 export default function Perfil() {
   const { user, logout } = useAuth();
@@ -15,17 +64,20 @@ export default function Perfil() {
   const [dna, setDna] = useState<Dna | null>(null);
   const [countries, setCountries] = useState<{ iso: string; count: number }[]>([]);
   const [ch, setCh] = useState<Ch[]>([]);
+  const [prog, setProg] = useState<Progress | null>(null);
   const [loading, setLoading] = useState(false);
   const load = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     const h = user.handle;
-    const [p, d, pp, c] = await Promise.all([
+    const [p, d, pp, c, g] = await Promise.all([
       api<{ stats: Stats }>(`/users/${h}`),
       api<Dna>(`/users/${h}/dna`),
       api<{ countries: { iso: string; count: number }[] }>(`/users/${h}/passport`),
       api<{ challenges: Ch[] }>(`/users/${h}/challenges`),
+      api<Progress>("/me/progress"),
     ]);
+    setProg(g);
     setStats(p.stats);
     setDna(d);
     setCountries(pp.countries);
@@ -49,6 +101,7 @@ export default function Perfil() {
           ))}
         </View>
       )}
+      {prog && <ProgressCard p={prog} onClaim={async (key) => setProg(await api<Progress>(`/me/missions/${key}`, { body: {} }))} />}
       {dna && (
         <Card>
           <T variant="label">DNA cinéfilo</T>

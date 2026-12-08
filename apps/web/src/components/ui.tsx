@@ -69,9 +69,9 @@ export function Stars({ rating, className = "" }: { rating: number | null | unde
   );
 }
 
-export function SectionTitle({ children, href, action }: { children: React.ReactNode; href?: string; action?: string }) {
+export function SectionTitle({ children, href, action, className = "" }: { children: React.ReactNode; href?: string; action?: string; className?: string }) {
   return (
-    <div className="mb-4 flex items-end justify-between gap-4 border-b border-line pb-2">
+    <div className={`mb-4 flex items-end justify-between gap-4 border-b border-line pb-2 ${className}`}>
       <h2 className="label">{children}</h2>
       {href && (
         <Link href={href} className="text-xs font-semibold text-mute hover:text-amber-2">

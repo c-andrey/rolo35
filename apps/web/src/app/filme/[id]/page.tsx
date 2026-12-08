@@ -61,11 +61,11 @@ export default async function FilmPage(props: PageProps<"/filme/[id]">) {
       </div>
 
       <div className="relative -mt-44 grid gap-8 sm:-mt-56 md:grid-cols-[260px_1fr]">
-        <div className="mx-auto w-48 md:w-full">
+        <div className="mx-auto w-40 sm:w-48 md:w-full">
           <Poster film={film} size="fill" link={false} />
         </div>
         <div className="pt-2 md:pt-24">
-          <h1 className="font-display text-4xl leading-tight sm:text-5xl">
+          <h1 className="font-display text-3xl font-extrabold leading-tight sm:text-5xl">
             {film.title} <span className="text-2xl text-mute sm:text-3xl">{film.year}</span>
           </h1>
           {film.originalTitle !== film.title && <p className="mt-1 text-sm italic text-mute">{film.originalTitle}</p>}
@@ -84,10 +84,15 @@ export default async function FilmPage(props: PageProps<"/filme/[id]">) {
               </span>
             ))}
           </div>
+          {/* no celular as ações vêm antes da sinopse: registrar é a ação principal da página */}
+          <div className="flex flex-col">
+            <div className="order-2 md:order-1">
           {film.tagline && <p className="font-display mt-5 text-lg italic text-amber-2/90">“{film.tagline}”</p>}
           <p className="mt-3 max-w-2xl leading-relaxed text-cream/85">{film.overview || "Sem sinopse em português."}</p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2">
+            </div>
+            <div className="order-1 md:order-2">
+          <div className="mt-5 flex flex-wrap md:mt-6 items-center gap-2">
             {user ? (
               <>
                 <LogButton film={film} runtime={film.runtime} label={me?.watched ? "↻ Registrar de novo" : "✓ Assisti"} />
@@ -110,6 +115,9 @@ export default async function FilmPage(props: PageProps<"/filme/[id]">) {
               Você viu {me.times}× {me.lastRating ? <>· sua nota: <Stars rating={me.lastRating} /></> : null} {me.liked && <span className="text-rust">♥</span>}
             </p>
           )}
+
+            </div>
+          </div>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             <div className="card p-5">

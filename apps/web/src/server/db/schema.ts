@@ -319,3 +319,17 @@ export const reports = pgTable(
   },
   (t) => [index("reports_status_idx").on(t.status, t.createdAt)],
 );
+
+// ───────────── Gamificação ─────────────
+
+/** Missões da semana resgatadas (cada uma vale XP uma vez por semana ISO). O resto do XP é derivado. */
+export const missionClaims = pgTable(
+  "mission_claims",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    week: text("week").notNull(), // "2026-W50"
+    mission: text("mission").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.week, t.mission] }), index("mission_claims_created_idx").on(t.createdAt)],
+);

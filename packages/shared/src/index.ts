@@ -3,6 +3,7 @@
 
 export * from "./types";
 export * from "./csv";
+export * from "./game";
 
 /** Aspectos avaliados em "Notas por aspecto" (1–5 cada). Alimentam o DNA Cinéfilo. */
 export const DIMENSIONS = [

@@ -1,4 +1,5 @@
 "use client";
+import { celebrate, type XpGain } from "./xp-toast";
 // Momentos: linha do tempo do filme com escudo de spoiler por minuto.
 import { useEffect, useState } from "react";
 import { MOMENT_KINDS, type Moment } from "@claquete/shared";
@@ -57,7 +58,7 @@ export function Moments({ filmId, runtime, watched, viewerId }: { filmId: number
             e.preventDefault();
             setErr(null);
             try {
-              await api("/moments", { body: { filmId, minute, kind, body } });
+              celebrate((await api<{ xp?: XpGain }>("/moments", { body: { filmId, minute, kind, body } })).xp);
               setBody("");
               if (upTo < minute) setUpTo(minute);
               else load();

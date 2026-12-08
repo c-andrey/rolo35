@@ -16,6 +16,8 @@ curl -fsS "$BASE/api/health"; echo
 req POST /api/v1/auth/signup "{\"handle\":\"$U\",\"displayName\":\"Smoke\",\"email\":\"$U@example.com\",\"password\":\"senha-segura-1\"}"
 TOKEN=$(node -pe 'JSON.parse(require("fs").readFileSync("/tmp/smoke.out")).token')
 req GET /api/v1/me
+req GET /api/v1/me/progress
+req GET /api/v1/me/league
 req GET "/api/v1/films/search?q=cidade"
 req GET /api/v1/films/trending
 req GET /api/v1/films/598

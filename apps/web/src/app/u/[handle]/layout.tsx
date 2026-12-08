@@ -1,6 +1,7 @@
 import { currentUser } from "@/server/auth";
 import { profileStats } from "@/server/users";
 import { compatibility } from "@/server/insights";
+import { publicLevel } from "@/server/game";
 import { Avatar, Stat } from "@/components/ui";
 import { FollowButton, ReportButton } from "@/components/interactive";
 import { ProfileTabs } from "./tabs";
@@ -13,14 +14,21 @@ export default async function ProfileLayout(props: LayoutProps<"/u/[handle]">) {
   const { handle } = await props.params;
   const u = await loadProfile(handle);
   const viewer = await currentUser();
-  const [stats, compat] = await Promise.all([profileStats(u.id, viewer?.id ?? null), viewer && viewer.id !== u.id ? compatibility(viewer.id, u.id) : null]);
+  const [stats, compat, lvl] = await Promise.all([
+    profileStats(u.id, viewer?.id ?? null),
+    viewer && viewer.id !== u.id ? compatibility(viewer.id, u.id) : null,
+    publicLevel(u.id),
+  ]);
   const isMe = viewer?.id === u.id;
   return (
     <div>
       <header className="flex flex-wrap items-center gap-6 border-b border-line pb-6">
         <Avatar user={u} size={88} />
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-4xl">{u.displayName}</h1>
+          <h1 className="font-display text-4xl font-extrabold">{u.displayName}</h1>
+          <Link href={isMe ? "/progresso" : `/u/${u.handle}/desafios`} className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-amber/15 px-2.5 py-0.5 text-xs font-semibold text-amber-2 hover:bg-amber/25">
+            Nível {lvl.level} · {lvl.title}
+          </Link>
           <p className="text-sm text-mute">
             @{u.handle} · no Escurinho desde {new Date(u.createdAt).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
             {stats.followsMe && !isMe && <span className="ml-2 rounded bg-ink-3 px-1.5 py-0.5 text-[11px]">segue você</span>}

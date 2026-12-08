@@ -67,3 +67,16 @@ Atividade vem de `activity_days` (1 linha por usuário/dia/plataforma, gravada n
 
 ## Importação de histórico
 Em Configurações → "Importar histórico": aceita os CSVs exportados pelo Letterboxd (diary, watched, ratings, watchlist), Filmow e planilhas com título/ano/nota/data. Casa por título + ano no TMDB, não duplica (mesmo filme + data) e lista o que não foi encontrado. Reduz o custo de troca de quem já usa outro app.
+
+## Gamificação
+Tudo derivado do que a pessoa já faz (sem contador que dê para inflar): XP por ação com **limites diários**
+(10 filmes, 10 Momentos, 40 duelos por dia — importação de CSV não vira atalho de nível), 10 níveis com nomes de
+cinema (Figurante → Lenda do escurinho, depois estrelas), **sequência semanal** (semanas seguidas com filme; diária
+seria punitiva para cinema), **3 missões da semana** iguais para todos (sorteio determinístico pela semana ISO, resgate
+com botão = 50 XP), **liga da semana** entre você e quem você segue, "+XP" e "subiu de nível!" com o mascote.
+Regras: `packages/shared/src/game.ts`. Página: `/progresso`. API: `/api/v1/me/progress`, `/me/league`, `POST /me/missions/:key`.
+
+## UX/responsivo
+Celular: barra de navegação inferior (Início, Buscar, Pra hoje, Duelos, Você), busca vira ícone no topo, na página do
+filme as ações vêm antes da sinopse, card de progresso no topo da home, feed paginado (30 por página).
+

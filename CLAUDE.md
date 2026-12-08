@@ -43,5 +43,7 @@ cd apps/mobile && npx tsc --noEmit && CI=1 npx expo export --platform android   
 | DNA/passaporte/desafios/compat | `src/server/insights.ts`, `packages/shared` (CHALLENGES, CONTINENTS), `app/u/[handle]/*` |
 | Pra hoje | `src/server/tonight.ts`, `app/pra-hoje/picker.tsx` |
 | Cineclubes | `src/server/clubs.ts`, `app/cineclubes/*`, `apps/mobile/app/cineclube*` |
+| Gamificação (XP, níveis, sequência, missões, liga) | regras em `packages/shared/src/game.ts` (+ teste), cálculo em `src/server/game.ts`, `app/progresso/*`, `components/xp-toast.tsx`, card no perfil do app |
+| Identidade visual | `app/globals.css` (@theme), `components/logo.tsx` (`Mark`), `app/icon.svg`, `apps/mobile/src/ui.tsx` (C), `apps/mobile/assets/*` |
 | Admin | `src/server/admin.ts`, `app/admin/*` |
 | Deploy | `Dockerfile`, `docker/entrypoint.sh`, `compose*.yaml`, `.github/workflows/*`, `deploy/claquete.caddy` |

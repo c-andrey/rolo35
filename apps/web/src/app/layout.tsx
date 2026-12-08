@@ -5,6 +5,8 @@ import { currentUser } from "@/server/auth";
 import { Avatar } from "@/components/ui";
 import { Logo } from "@/components/logo";
 import { HeaderSearch, LogoutButton } from "@/components/header-client";
+import { XpToaster } from "@/components/xp-toast";
+import { TabBar } from "@/components/tab-bar";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -55,8 +57,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   <div className="card absolute right-0 mt-2 w-52 overflow-hidden py-1 text-sm shadow-2xl">
                     <div className="border-b border-line px-4 py-2 text-xs text-mute">@{user.handle}</div>
                     <MenuLink href={`/u/${user.handle}`}>Meu perfil</MenuLink>
+                    <MenuLink href="/progresso">Progresso e missões</MenuLink>
                     <MenuLink href={`/u/${user.handle}/dna`}>Meu DNA cinéfilo</MenuLink>
                     <MenuLink href="/watchlist">Watchlist</MenuLink>
+                    <MenuLink href="/cineclubes">Cineclubes</MenuLink>
+                    <MenuLink href="/listas">Listas</MenuLink>
                     <MenuLink href="/config">Configurações</MenuLink>
                     {user.role === "admin" && <MenuLink href="/admin">Painel admin</MenuLink>}
                     <LogoutButton />
@@ -74,16 +79,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               )}
             </div>
           </div>
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-2 md:hidden">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="shrink-0 rounded-full border border-line px-3 py-1 text-xs font-medium text-mute">
-                {n.label}
-              </Link>
-            ))}
-          </nav>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-line py-8 text-center text-xs text-dim">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-28 sm:py-8 md:pb-8">{children}</main>
+        <footer className="border-t border-line py-8 pb-24 text-center text-xs text-dim md:pb-8">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
             <span>© {new Date().getFullYear()} Escurinho</span>
             <Link href="/sobre" className="hover:text-mute">
@@ -103,6 +101,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
           </p>
         </footer>
+        <TabBar handle={user?.handle ?? null} />
+        {user && <XpToaster />}
       </body>
     </html>
   );

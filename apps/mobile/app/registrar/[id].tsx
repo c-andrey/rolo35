@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { DIMENSIONS, MOODS_AFTER, MOODS_BEFORE, VENUES } from "@claquete/shared";
 import { api, ApiError } from "../../src/api";
@@ -19,10 +19,12 @@ export default function Registrar() {
   const [err, setErr] = useState<string | null>(null);
   const save = async () => {
     try {
-      await api("/logs", {
+      const res = await api<{ xp?: { gained: number; level: number; title: string; levelUp: boolean } }>("/logs", {
         body: { filmId: Number(id), watchedOn: new Date().toLocaleDateString("en-CA"), rating, liked, review: review.trim() || null, spoilers, moodBefore, moodAfter, venue, dims },
       });
       router.back();
+      // subiu de nível merece interrupção; "+XP" comum aparece no card de progresso do perfil
+      if (res.xp?.levelUp) Alert.alert("Subiu de nível! 🎉", `Nível ${res.xp.level}: ${res.xp.title}`);
     } catch (e) {
       setErr(e instanceof ApiError ? e.message : "Erro");
     }

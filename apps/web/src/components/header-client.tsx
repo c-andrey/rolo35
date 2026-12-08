@@ -7,7 +7,12 @@ export function HeaderSearch() {
   const router = useRouter();
   const [q, setQ] = useState("");
   return (
+    <>
+    <a href="/busca" aria-label="Buscar" className="grid h-9 w-9 place-items-center rounded-full text-mute hover:bg-ink-3 hover:text-cream sm:hidden">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+    </a>
     <form
+      className="hidden sm:block"
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
@@ -19,9 +24,10 @@ export function HeaderSearch() {
         onChange={(e) => setQ(e.target.value)}
         placeholder="Buscar filmes, pessoas…"
         aria-label="Buscar"
-        className="input w-36 rounded-full py-1.5 text-sm sm:w-56"
+        className="input w-56 rounded-full py-1.5 text-sm lg:w-64"
       />
     </form>
+    </>
   );
 }
 
