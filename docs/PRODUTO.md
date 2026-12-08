@@ -60,3 +60,6 @@ Atividade vem de `activity_days` (1 linha por usuário/dia/plataforma, gravada n
 - Upload de avatar (hoje é cor + iniciais)
 - Moderação automática básica (lista de palavras) antes da fila manual
 - Cache/ISR de páginas públicas de filme quando o tráfego crescer
+
+## Importação de histórico
+Em Configurações → "Importar histórico": aceita os CSVs exportados pelo Letterboxd (diary, watched, ratings, watchlist), Filmow e planilhas com título/ano/nota/data. Casa por título + ano no TMDB, não duplica (mesmo filme + data) e lista o que não foi encontrado. Reduz o custo de troca de quem já usa outro app.
