@@ -1,12 +1,14 @@
-# Produto — Claquete
+# Produto — Escurinho
 
 ## Posicionamento
 
-O Claquete é um diário social de cinema (mesma *categoria* do Letterboxd, Filmow, Trakt, Serializd), feito para o público brasileiro.
+O Escurinho é um diário social de cinema (mesma *categoria* do Letterboxd, Filmow, Trakt, Serializd), feito para o público brasileiro.
 Registrar filmes, dar nota e escrever resenha são convenções da categoria — não pertencem a ninguém. O que **não** copiamos:
 nome, marca, identidade visual, textos, layout de páginas, a escala de cores verde/laranja/azul, termos característicos e
-recursos exclusivos de outros produtos. A identidade do Claquete é própria (tema “sala escura”: preto quente, creme, âmbar
-de claquete, títulos em serifa Fraunces, pôsteres gerados quando não há imagem).
+recursos exclusivos de outros produtos. A identidade do Escurinho é própria: "sala de projeção" (noite azul-escura #0a0a12, luz dourada
+do projetor #ffc247, vermelho de poltrona #ef4f5a, creme de pipoca), títulos em Bricolage Grotesque, e a marca dos
+**dois olhos brilhando no escuro sob o facho do projetor**, que também é o mascote (fecha os olhos, arregala).
+Desenho em `apps/web/src/components/logo.tsx` (`Mark`), `app/icon.svg` e `apps/mobile/assets/*.png`.
 
 O diferencial está no que vem **depois** do registro: entender o próprio gosto e decidir o que ver — sozinho ou em grupo.
 
@@ -42,11 +44,13 @@ Atividade vem de `activity_days` (1 linha por usuário/dia/plataforma, gravada n
 
 ## Riscos e pendências de negócio (decisão do dono)
 
-- **Licença do TMDB**: a API é gratuita para uso **não comercial**. Se o Claquete tiver anúncios, assinatura ou qualquer
+- **Licença do TMDB**: a API é gratuita para uso **não comercial**. Se o Escurinho tiver anúncios, assinatura ou qualquer
   receita, é preciso um acordo comercial com o TMDB (https://www.themoviedb.org/api-terms-of-use). Atribuição já está no rodapé
   e no app.
-- **Marca “Claquete”**: palavra comum; consultar o INPI antes do lançamento (classes 9, 38, 41, 42). O nome está
-  centralizado no layout/logo e no `app.json` para troca fácil.
+- **Marca “Escurinho”**: escolhida em 08/12/2026 (“Claquete” já existia: claquete.com). Em 08/12/2026, pelo RDAP,
+  escurinho.com, escurinho.com.br e escurinho.app estavam livres: registrar logo. Consultar o INPI antes do lançamento
+  (classes 9, 38, 41, 42). O nome interno do código continua `claquete` (repo, pastas, contêineres, banco).
+- **Licença do código**: `LICENSE` = código visível, todos os direitos reservados (repo público só para transparência).
 - **LGPD**: exportação e exclusão de conta já existem em Configurações; falta publicar termos de uso e definir o
   encarregado (DPO) e e-mail de contato.
 - **Recuperação de senha**: precisa de um provedor de e-mail (não configurado). Ver backlog.

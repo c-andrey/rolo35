@@ -27,5 +27,6 @@
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit"
   },
-  "private": true
+  "private": true,
+  "license": "SEE LICENSE IN ../../LICENSE"
 }

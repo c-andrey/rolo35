@@ -33,7 +33,7 @@ export default async function Home() {
             Cada filme que você vê <em className="text-amber-2">diz algo sobre você.</em>
           </h1>
           <p className="mt-5 max-w-xl text-lg text-mute">
-            Registre, avalie por aspecto, compare em duelos e descubra seu DNA cinéfilo. E quando bater a dúvida do que assistir, o Claquete escolhe com você — ou com a sua turma.
+            Registre, avalie por aspecto, compare em duelos e descubra seu DNA cinéfilo. E quando bater a dúvida do que assistir, o Escurinhe escolhe com você — ou com a sua turma.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/cadastro" className="btn btn-primary px-6 py-3 text-base">

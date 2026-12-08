@@ -1,4 +1,4 @@
-# Claquete 🎬
+# Escurinho 🎬
 
 Diário de cinema brasileiro — web, app (iOS/Android) e painel administrativo.
 Registre filmes, avalie, escreva resenhas, monte listas e siga pessoas — e use o que só tem aqui:

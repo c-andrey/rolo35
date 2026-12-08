@@ -1,0 +1,36 @@
+Escurinho — Licença de Código-Fonte Visível (todos os direitos reservados)
+Copyright (c) 2026 Andrey Nascimento. Todos os direitos reservados.
+
+Este repositório é público apenas para transparência, portfólio e revisão. Ser público NÃO o torna
+software livre nem de código aberto.
+
+1. PERMITIDO, sem pedir autorização:
+   a) ler e estudar o código-fonte;
+   b) fazer fork no GitHub para propor correções ao projeto original (pull requests);
+   c) rodar uma cópia localmente, só para avaliação pessoal ou para contribuir com o projeto.
+
+2. PROIBIDO sem autorização prévia e por escrito do titular:
+   a) colocar o software, inteiro ou em parte, à disposição de terceiros (site, app, API, SaaS ou
+      qualquer serviço acessível por outras pessoas), com ou sem fins lucrativos;
+   b) redistribuir, vender, sublicenciar ou publicar versões modificadas ou não;
+   c) usar o nome "Escurinho", o logotipo (os dois olhos sob o facho do projetor), a identidade visual
+      ou textos do produto em qualquer outro produto ou serviço;
+   d) usar o código ou os dados do serviço para treinar modelos de IA de terceiros.
+
+3. Contribuições: ao enviar um pull request, você cede ao titular, de forma gratuita, irrevogável e
+   mundial, o direito de usar, modificar, sublicenciar e distribuir a sua contribuição como parte do
+   Escurinho, e declara que tem o direito de fazer essa cessão.
+
+4. Componentes de terceiros continuam sob as próprias licenças (veja os arquivos de licença das
+   dependências). Os dados e imagens de filmes vêm do TMDB e seguem os termos de uso do TMDB; este
+   produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
+
+5. O software é fornecido "no estado em que se encontra", sem garantias de qualquer tipo. O titular
+   não responde por danos decorrentes do uso permitido no item 1.
+
+Para pedir outros usos ou licenciamento comercial, abra uma issue no repositório.
+
+---
+English summary (the Portuguese text above prevails): source-available, all rights reserved. You may
+read the code, fork it to send pull requests and run it locally for evaluation. You may not host,
+redistribute, sell or reuse the code, name or visual identity without written permission.

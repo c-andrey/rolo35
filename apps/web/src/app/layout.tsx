@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import Link from "next/link";
 import { currentUser } from "@/server/auth";
 import { Avatar } from "@/components/ui";
@@ -8,17 +8,17 @@ import { HeaderSearch, LogoutButton } from "@/components/header-client";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz", "SOFT"] });
+const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["opsz", "wdth"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3200"),
-  title: { default: "Claquete — seu diário de cinema", template: "%s · Claquete" },
+  title: { default: "Escurinho — seu diário de cinema", template: "%s · Escurinho" },
   description:
     "Registre os filmes que você vê, descubra seu DNA cinéfilo, monte seu ranking por duelos e escolha o filme da noite com seu cineclube.",
-  openGraph: { siteName: "Claquete", locale: "pt_BR", type: "website" },
+  openGraph: { siteName: "Escurinho", locale: "pt_BR", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#0e0c0a", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0a0a12", width: "device-width", initialScale: 1 };
 
 const NAV = [
   { href: "/", label: "Início" },
@@ -31,11 +31,11 @@ const NAV = [
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const user = await currentUser();
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${fraunces.variable}`}>
+    <html lang="pt-BR" className={`${inter.variable} ${bricolage.variable}`}>
       <body className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-30 border-b border-line/80 bg-ink/85 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-            <Link href="/" aria-label="Claquete — início" className="shrink-0">
+            <Link href="/" aria-label="Escurinho — início" className="shrink-0">
               <Logo />
             </Link>
             <nav className="hidden items-center gap-1 md:flex">
@@ -85,7 +85,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
         <footer className="border-t border-line py-8 text-center text-xs text-dim">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
-            <span>© {new Date().getFullYear()} Claquete</span>
+            <span>© {new Date().getFullYear()} Escurinho</span>
             <Link href="/sobre" className="hover:text-mute">
               Sobre
             </Link>

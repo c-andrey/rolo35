@@ -1,24 +1,24 @@
-// Peças visuais do app — mesma paleta "sala escura" da web.
+// Peças visuais do app — mesma identidade "sala de projeção" da web.
 import { Image, Pressable, StyleSheet, Text, View, type TextProps, type ViewStyle } from "react-native";
 import { useRouter } from "expo-router";
 import type { FilmSummary } from "@claquete/shared";
 
 export const C = {
-  ink: "#0e0c0a",
-  ink2: "#17130f",
-  ink3: "#221c16",
-  line: "#2f271f",
-  cream: "#f3e9da",
-  mute: "#a89a87",
-  dim: "#6f6353",
-  amber: "#f0a830",
-  amber2: "#ffcf73",
-  rust: "#d65a3a",
-  teal: "#4fb3a5",
-  plum: "#9b6bd1",
+  ink: "#0a0a12",
+  ink2: "#11111c",
+  ink3: "#1b1a2a",
+  line: "#2a2940",
+  cream: "#f5efe4",
+  mute: "#a6a3bb",
+  dim: "#6c6987",
+  amber: "#ffc247",
+  amber2: "#ffd98a",
+  rust: "#ef4f5a",
+  teal: "#3ec5b0",
+  plum: "#8f7cf8",
 };
 
-export const serif = { fontFamily: "Georgia", fontWeight: "600" as const };
+export const serif = { fontWeight: "800" as const, letterSpacing: -0.4 };
 
 export function T({ style, variant = "body", ...p }: TextProps & { variant?: "body" | "title" | "h2" | "label" | "mute" | "small" }) {
   return <Text {...p} style={[s[variant], style]} />;
@@ -48,7 +48,7 @@ export function Poster({ film, width = 100, onPress }: { film: FilmSummary; widt
 export function Button({ title, onPress, kind = "primary", disabled, style }: { title: string; onPress: () => void; kind?: "primary" | "ghost"; disabled?: boolean; style?: ViewStyle }) {
   return (
     <Pressable onPress={onPress} disabled={disabled} style={({ pressed }) => [s.btn, kind === "primary" ? s.btnPrimary : s.btnGhost, { opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }, style]}>
-      <Text style={{ color: kind === "primary" ? "#1a1206" : C.cream, fontWeight: "700" }}>{title}</Text>
+      <Text style={{ color: kind === "primary" ? "#1a1306" : C.cream, fontWeight: "700" }}>{title}</Text>
     </Pressable>
   );
 }

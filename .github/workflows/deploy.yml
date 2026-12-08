@@ -41,6 +41,8 @@ jobs:
       - run: npm test
 
       - name: Build da imagem + smoke da API (modo demo)
+        env:
+          APP_PORT: "3200"   # no runner a porta é livre; na VPS o padrão do compose é 3230
         run: |
           docker compose build
           docker compose up -d

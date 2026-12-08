@@ -22,7 +22,7 @@ export default async function ProfileLayout(props: LayoutProps<"/u/[handle]">) {
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-4xl">{u.displayName}</h1>
           <p className="text-sm text-mute">
-            @{u.handle} · no Claquete desde {new Date(u.createdAt).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
+            @{u.handle} · no Escurinho desde {new Date(u.createdAt).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
             {stats.followsMe && !isMe && <span className="ml-2 rounded bg-ink-3 px-1.5 py-0.5 text-[11px]">segue você</span>}
           </p>
           {u.bio && <p className="mt-2 max-w-xl text-cream/85">{u.bio}</p>}

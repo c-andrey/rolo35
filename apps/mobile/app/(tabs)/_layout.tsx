@@ -14,7 +14,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: C.ink },
         headerTintColor: C.cream,
-        headerTitleStyle: { fontFamily: "Georgia" },
+        headerTitleStyle: { fontWeight: "800" },
         tabBarStyle: { backgroundColor: C.ink2, borderTopColor: C.line },
         tabBarActiveTintColor: C.amber,
         tabBarInactiveTintColor: C.dim,

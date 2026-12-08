@@ -1,4 +1,4 @@
-# Site do Claquete para o repo edge-proxy (conf/sites/claquete.caddy) — NÃO é lido por este repo.
+# Site do Escurinho para o repo edge-proxy (conf/sites/claquete.caddy) — NÃO é lido por este repo.
 # A web entra na rede "edge" com o alias "claquete" (compose.proxy.yaml).
 #
 # Enquanto não houver domínio: porta 8082 por IP (precisa expor "8082:8082" no compose do edge-proxy).

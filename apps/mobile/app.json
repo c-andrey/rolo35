@@ -1,24 +1,24 @@
 {
   "expo": {
-    "name": "Claquete",
-    "slug": "claquete",
+    "name": "Escurinho",
+    "slug": "escurinho",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "br.com.claquete.app"
+      "bundleIdentifier": "br.com.escurinho.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0e0c0a",
+        "backgroundColor": "#0a0a12",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "br.com.claquete.app"
+      "package": "br.com.escurinho.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -27,10 +27,10 @@
       "expo-router",
       "expo-secure-store"
     ],
-    "scheme": "claquete",
-    "backgroundColor": "#0e0c0a",
+    "scheme": "escurinho",
+    "backgroundColor": "#0a0a12",
     "splash": {
-      "backgroundColor": "#0e0c0a",
+      "backgroundColor": "#0a0a12",
       "resizeMode": "contain"
     },
     "extra": {

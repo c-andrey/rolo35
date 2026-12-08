@@ -1,7 +1,10 @@
 {
   "name": "claquete",
   "private": true,
-  "workspaces": ["apps/web", "packages/*"],
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "npm run dev -w @claquete/web",
     "build": "npm run build -w @claquete/web",
@@ -11,5 +14,8 @@
     "db:seed": "npm run db:seed -w @claquete/web",
     "typecheck": "npm run typecheck -w @claquete/web"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "SEE LICENSE IN LICENSE"
 }

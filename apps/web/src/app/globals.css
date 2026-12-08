@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
-/* Claquete — tema "sala escura": preto quente, creme e âmbar de claquete. */
+/* Escurinho — identidade "sala de projeção": noite azul-escura, luz dourada do projetor,
+   vermelho de poltrona e um creme de pipoca. Os nomes das variáveis são papéis:
+   amber = luz (ação principal), rust = poltrona (alerta/destaque), teal/plum = apoio. */
 @theme {
-  --color-ink: #0e0c0a;
-  --color-ink-2: #17130f;
-  --color-ink-3: #221c16;
-  --color-line: #2f271f;
-  --color-cream: #f3e9da;
-  --color-mute: #a89a87;
-  --color-dim: #6f6353;
-  --color-amber: #f0a830;
-  --color-amber-2: #ffcf73;
-  --color-rust: #d65a3a;
-  --color-teal: #4fb3a5;
-  --color-plum: #9b6bd1;
+  --color-ink: #0a0a12;
+  --color-ink-2: #11111c;
+  --color-ink-3: #1b1a2a;
+  --color-line: #2a2940;
+  --color-cream: #f5efe4;
+  --color-mute: #a6a3bb;
+  --color-dim: #6c6987;
+  --color-amber: #ffc247;
+  --color-amber-2: #ffd98a;
+  --color-rust: #ef4f5a;
+  --color-teal: #3ec5b0;
+  --color-plum: #8f7cf8;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -74,7 +76,7 @@ footer {
 }
 .btn-primary {
   background: var(--color-amber);
-  color: #1a1206;
+  color: #1a1306;
 }
 .btn-primary:hover {
   background: var(--color-amber-2);
@@ -143,7 +145,7 @@ footer {
   font-weight: 600;
 }
 
-/* faixa diagonal de claquete */
+/* faixa diagonal (fita de "não ultrapasse" do cinema) */
 .clap-stripes {
   background: repeating-linear-gradient(-45deg, var(--color-cream) 0 10px, var(--color-ink) 10px 20px);
 }

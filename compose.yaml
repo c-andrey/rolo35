@@ -1,4 +1,4 @@
-# Claquete — web/API + Postgres.
+# Escurinho — web/API + Postgres.
 #   docker compose up -d --build        # http://127.0.0.1:3230 (sem TMDB_API_KEY = modo demonstração)
 #   docker compose logs -f web
 # Na VPS a web também entra na rede "edge" do proxy de borda (compose.proxy.yaml, ligado pelo deploy).
