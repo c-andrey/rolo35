@@ -49,7 +49,7 @@ export function DuelArena({ handle }: { handle: string }) {
   if (pair === null)
     return (
       <div className="card mx-auto mt-12 max-w-md p-8">
-        <p className="text-4xl">🥊</p>
+        <p className="font-display text-5xl text-amber-2">×</p>
         <p className="mt-3">Você precisa de pelo menos 2 filmes no diário para duelar.</p>
         <Link href="/busca" className="btn btn-primary mt-5">Registrar filmes</Link>
       </div>

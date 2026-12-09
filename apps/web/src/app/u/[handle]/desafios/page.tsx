@@ -10,12 +10,11 @@ export default async function Desafios(props: PageProps<"/u/[handle]/desafios">)
       {list.map((c) => (
         <div key={c.key} className={`card p-5 ${c.done ? "border-amber/60" : ""}`}>
           <div className="flex items-start justify-between">
-            <span className={`text-3xl ${c.done ? "" : "grayscale"}`}>{c.icon}</span>
-            {c.done && <span className="rounded-full bg-amber px-2 py-0.5 text-[11px] font-bold text-ink">CONCLUÍDO</span>}
+            <span className="kicker">{c.done ? "Concluído" : "Em andamento"}</span>
           </div>
           <h3 className="font-display mt-2 text-xl">{c.title}</h3>
           <p className="text-sm text-mute">{c.description}</p>
-          <div className="mt-3 h-1.5 rounded-full bg-ink-3"><div className="h-full rounded-full bg-amber" style={{ width: `${(c.value / c.goal) * 100}%` }} /></div>
+          <div className="mt-3 h-1 bg-line"><div className="h-full bg-amber-2" style={{ width: `${(c.value / c.goal) * 100}%` }} /></div>
           <p className="mt-1 text-right text-xs tabular-nums text-mute">{c.value}/{c.goal}</p>
         </div>
       ))}

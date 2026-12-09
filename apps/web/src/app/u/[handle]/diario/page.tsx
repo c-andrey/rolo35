@@ -35,7 +35,7 @@ export default async function Diario(props: PageProps<"/u/[handle]/diario">) {
                   </Link>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     {l.rewatch && <span className="text-mute">↻</span>}
-                    {l.review && <span className="text-mute">✎ resenha</span>}
+                    {l.review && <span className="text-mute">resenha</span>}
                     <MoodBadges log={l} />
                   </div>
                 </div>

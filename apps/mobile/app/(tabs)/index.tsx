@@ -37,7 +37,7 @@ export default function Home() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
             {trend.map((f) => <Poster key={f.id} film={f} width={96} />)}
           </ScrollView>
-          <Pressable onPress={() => router.push("/cineclubes")}><Card><T variant="h2">🎟️ Cineclubes</T><T variant="mute">Votem juntos no filme da noite.</T></Card></Pressable>
+          <Pressable onPress={() => router.push("/cineclubes")}><Card><T variant="h2">Cineclubes</T><T variant="mute">Votem juntos no filme da noite.</T></Card></Pressable>
           <T variant="label">Da sua rede</T>
         </View>
       }
@@ -48,7 +48,7 @@ export default function Home() {
           <View style={{ flex: 1, gap: 4 }}>
             <View style={s.row}><Avatar name={l.user.displayName} color={l.user.avatarColor} size={20} /><T style={{ fontWeight: "700" }}>{l.user.displayName}</T></View>
             <T variant="h2" style={{ fontSize: 16 }}>{l.film.title} <T variant="small">{l.film.year}</T></T>
-            <T style={{ color: C.amber }}>{starsText(l.rating)} {l.liked ? <T style={{ color: C.rust }}>♥</T> : null}</T>
+            <T style={{ color: C.amber2 }}>{starsText(l.rating)} {l.liked ? <T style={{ color: C.rust }}>♥</T> : null}</T>
             <ReviewText log={l} lines={4} />
           </View>
         </Card>

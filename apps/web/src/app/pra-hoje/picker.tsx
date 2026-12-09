@@ -8,7 +8,7 @@ import { Poster, SectionTitle } from "@/components/ui";
 type Result = { fromWatchlist: { film: FilmSummary; runtime: number | null; why: string }[]; discovered: { film: FilmSummary; why: string }[] };
 
 const TIMES = [[90, "1h30"], [120, "2h"], [150, "2h30"], [0, "Sem pressa"]] as const;
-const COMPANY = [["sozinho", "🙋 Sozinho"], ["casal", "💑 A dois"], ["amigos", "🍕 Amigos"], ["familia", "👨‍👩‍👧 Família"]] as const;
+const COMPANY = [["sozinho", "Sozinho"], ["casal", "A dois"], ["amigos", "Amigos"], ["familia", "Família"]] as const;
 
 export function TonightPicker({ hasProviders }: { hasProviders: boolean }) {
   const [mood, setMood] = useState<string | null>(null);
@@ -32,7 +32,7 @@ export function TonightPicker({ hasProviders }: { hasProviders: boolean }) {
           <p className="label mb-2">Como você está?</p>
           <div className="flex flex-wrap gap-2">
             {MOODS_BEFORE.map((m) => (
-              <button key={m.key} className="chip px-4 py-2 text-sm" data-on={mood === m.key} onClick={() => setMood(mood === m.key ? null : m.key)}>{m.emoji} {m.label}</button>
+              <button key={m.key} className="chip px-4 py-2 text-sm" data-on={mood === m.key} onClick={() => setMood(mood === m.key ? null : m.key)}>{m.label}</button>
             ))}
           </div>
         </div>
@@ -51,7 +51,7 @@ export function TonightPicker({ hasProviders }: { hasProviders: boolean }) {
           Só o que está nos meus streamings
           {!hasProviders && <Link href="/config" className="text-amber-2">(escolha seus streamings)</Link>}
         </label>
-        <button className="btn btn-primary px-6 py-3" onClick={go} disabled={busy}>{busy ? "Procurando…" : "🎬 Sugerir filmes"}</button>
+        <button className="btn btn-primary px-6 py-3" onClick={go} disabled={busy}>{busy ? "Procurando…" : "Sugerir filmes"}</button>
       </div>
 
       {res && (

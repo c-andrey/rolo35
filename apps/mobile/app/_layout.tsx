@@ -1,17 +1,17 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider } from "../src/auth";
-import { C } from "../src/ui";
+import { C, displayFont } from "../src/ui";
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <StatusBar style="light" />
+      <StatusBar style="auto" />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: C.ink },
           headerTintColor: C.cream,
-          headerTitleStyle: { fontWeight: "800" },
+          headerTitleStyle: { fontFamily: displayFont, fontWeight: "700" },
           contentStyle: { backgroundColor: C.ink },
         }}
       >

@@ -33,7 +33,7 @@ export default async function Spoilers(props: PageProps<"/admin/spoilers">) {
             <li key={r.id} className="card p-4">
               <div className="flex flex-wrap items-center gap-2 text-xs text-mute">
                 {r.contested && <span className="rounded bg-rust/20 px-2 py-0.5 text-rust">autor contestou</span>}
-                {r.flags > 0 && <span className="rounded bg-amber/15 px-2 py-0.5 text-amber-2">🙋 {r.flags} {r.flags === 1 ? "leitor avisou" : "leitores avisaram"}</span>}
+                {r.flags > 0 && <span className="rounded bg-amber/15 px-2 py-0.5 text-amber-2">{r.flags} {r.flags === 1 ? "leitor avisou" : "leitores avisaram"}</span>}
                 {r.by === "community" && <span className="text-mute">escondida pelos leitores</span>}
                 <span className="text-cream">{r.title} {r.year && `(${r.year})`}</span> · @{r.handle}
                 {r.at && <>· {new Date(r.at).toLocaleString("pt-BR")}</>}

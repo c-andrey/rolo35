@@ -79,7 +79,7 @@ export default async function FilmPage(props: PageProps<"/filme/[id]">) {
           </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {film.genres.map((g) => (
-              <span key={g.id} className="rounded-full bg-ink-3 px-2.5 py-0.5 text-xs text-mute">
+              <span key={g.id} className="label border border-line px-2 py-0.5">
                 {g.name}
               </span>
             ))}
@@ -88,7 +88,7 @@ export default async function FilmPage(props: PageProps<"/filme/[id]">) {
           <div className="flex flex-col">
             <div className="order-2 md:order-1">
           {film.tagline && <p className="font-display mt-5 text-lg italic text-amber-2/90">“{film.tagline}”</p>}
-          <p className="mt-3 max-w-2xl leading-relaxed text-cream/85">{film.overview || "Sem sinopse em português."}</p>
+          <p className="mt-3 max-w-2xl font-serif text-lg leading-relaxed text-cream">{film.overview || "Sem sinopse em português."}</p>
 
             </div>
             <div className="order-1 md:order-2">
@@ -148,8 +148,8 @@ export default async function FilmPage(props: PageProps<"/filme/[id]">) {
                     const meta = MOODS_AFTER.find((x) => x.key === m.mood);
                     return (
                       <li key={m.mood} className="grid grid-cols-[120px_1fr_auto] items-center gap-2 text-sm">
-                        <span>{meta?.emoji} {meta?.label}</span>
-                        <span className="h-2 rounded-full bg-ink-3"><span className="block h-full rounded-full bg-plum" style={{ width: `${(m.n / moodTotal) * 100}%` }} /></span>
+                        <span>{meta?.label}</span>
+                        <span className="h-1.5 bg-line"><span className="block h-full bg-amber-2" style={{ width: `${(m.n / moodTotal) * 100}%` }} /></span>
                         <span className="text-xs text-mute">{Math.round((m.n / moodTotal) * 100)}%</span>
                       </li>
                     );

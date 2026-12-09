@@ -10,17 +10,17 @@ export function MoodBadges({ log }: { log: Pick<LogEntry, "moodBefore" | "moodAf
   if (!b && !a && !v) return null;
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px] text-mute">
-      {b && <span title="Como chegou">{b.emoji} {b.label.toLowerCase()}</span>}
+      {b && <span title="Como chegou">{b.label.toLowerCase()}</span>}
       {b && a && <span className="text-dim">→</span>}
-      {a && <span title="Como saiu">{a.emoji} {a.label.toLowerCase()}</span>}
-      {v && <span className="ml-1 rounded bg-ink-3 px-1.5 py-0.5">{v.emoji} {v.label}</span>}
+      {a && <span title="Como saiu">{a.label.toLowerCase()}</span>}
+      {v && <span className="ml-1">· {v.label.toLowerCase()}</span>}
     </span>
   );
 }
 
 export function ReviewCard({ log, viewerId, showFilm = true }: { log: LogEntry; viewerId: string | null; showFilm?: boolean }) {
   const text = log.review && (
-    <div className="prose-review mt-2 whitespace-pre-line text-[15px] leading-relaxed text-cream/90">
+    <div className="prose-review mt-2 whitespace-pre-line text-cream">
       {log.review.length > 600 ? (
         <>
           {log.review.slice(0, 600)}…{" "}
@@ -34,27 +34,26 @@ export function ReviewCard({ log, viewerId, showFilm = true }: { log: LogEntry; 
     </div>
   );
   return (
-    <article className="flex gap-4 border-b border-line/70 py-5 last:border-0">
+    <article className="flex gap-5 border-b border-line py-6 first:pt-0 last:border-0">
       {showFilm && (
         <div className="w-16 shrink-0 sm:w-20">
           <Poster film={log.film} />
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          <Link href={`/u/${log.user.handle}`} className="inline-flex items-center gap-2 font-semibold hover:text-amber-2">
-            <Avatar user={log.user} size={22} /> {log.user.displayName}
-          </Link>
-          {showFilm && (
-            <Link href={`/filme/${log.film.id}`} className="font-display text-base hover:text-amber-2">
-              {log.film.title} <span className="text-mute">{log.film.year}</span>
+        <Link href={`/u/${log.user.handle}`} className="kicker inline-flex items-center gap-2 hover:underline">
+          <Avatar user={log.user} size={20} /> {log.user.displayName} {log.rewatch ? "reviu" : "assistiu"}
+        </Link>
+        {showFilm && (
+          <h3 className="mt-1">
+            <Link href={`/filme/${log.film.id}`} className="font-display text-2xl leading-tight hover:text-amber-2">
+              {log.film.title} <span className="font-normal text-mute">{log.film.year}</span>
             </Link>
-          )}
-        </div>
+          </h3>
+        )}
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mute">
           <Stars rating={log.rating} className="text-sm" />
           {log.liked && <span className="text-rust">♥</span>}
-          {log.rewatch && <span title="Reassistido">↻ reassistido</span>}
           <Link href={`/registro/${log.id}`} className="hover:text-cream">
             {formatDate(log.watchedOn)}
           </Link>
@@ -64,7 +63,7 @@ export function ReviewCard({ log, viewerId, showFilm = true }: { log: LogEntry; 
         <div className="mt-2 flex items-center gap-4">
           <LikeButton logId={log.id} liked={log.likedByMe} likes={log.likes} canLike={!!viewerId} />
           <Link href={`/registro/${log.id}#comentarios`} className="text-xs text-mute hover:text-cream">
-            💬 {log.comments}
+            Comentários · {log.comments}
           </Link>
           {viewerId && viewerId !== log.user.id && log.review && !log.spoilers && <SpoilerFlagButton logId={log.id} />}
           {viewerId && viewerId !== log.user.id && <ReportButton targetType="log" targetId={log.id} />}

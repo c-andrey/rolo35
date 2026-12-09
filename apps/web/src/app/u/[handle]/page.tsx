@@ -33,7 +33,7 @@ export default async function Overview(props: PageProps<"/u/[handle]">) {
               {top.map((t) => (
                 <div key={t.film.id} className="relative">
                   <Poster film={t.film} />
-                  <span className="font-display absolute -left-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-amber text-lg text-ink">{t.position}</span>
+                  <span className="font-display absolute -left-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-amber text-lg text-on-amber">{t.position}</span>
                 </div>
               ))}
             </div>
@@ -66,7 +66,7 @@ export default async function Overview(props: PageProps<"/u/[handle]">) {
         <div>
           <SectionTitle href={`${base}/desafios`}>Conquistas</SectionTitle>
           {done.length ? (
-            <div className="flex flex-wrap gap-2">{done.map((c) => <span key={c.key} title={c.description} className="rounded-full bg-amber/15 px-3 py-1 text-sm text-amber-2">{c.icon} {c.title}</span>)}</div>
+            <div className="flex flex-wrap gap-2">{done.map((c) => <span key={c.key} title={c.description} className="border border-amber-2 px-3 py-1 text-sm text-amber-2">{c.title}</span>)}</div>
           ) : (
             <p className="text-sm text-mute">Nenhum desafio completo ainda.</p>
           )}

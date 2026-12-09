@@ -128,7 +128,7 @@ function LogForm({ film, onDone }: { film: FilmSummary; runtime?: number | null;
           <div className="flex flex-wrap gap-1.5">
             {MOODS_BEFORE.map((m) => (
               <button key={m.key} type="button" className="chip" data-on={moodBefore === m.key} onClick={() => setMoodBefore(moodBefore === m.key ? null : m.key)}>
-                {m.emoji} {m.label}
+                {m.label}
               </button>
             ))}
           </div>
@@ -138,7 +138,7 @@ function LogForm({ film, onDone }: { film: FilmSummary; runtime?: number | null;
           <div className="flex flex-wrap gap-1.5">
             {MOODS_AFTER.map((m) => (
               <button key={m.key} type="button" className="chip" data-on={moodAfter === m.key} onClick={() => setMoodAfter(moodAfter === m.key ? null : m.key)}>
-                {m.emoji} {m.label}
+                {m.label}
               </button>
             ))}
           </div>
@@ -182,7 +182,7 @@ function LogForm({ film, onDone }: { film: FilmSummary; runtime?: number | null;
               <div className="flex flex-wrap gap-1.5">
                 {VENUES.map((v) => (
                   <button key={v.key} type="button" className="chip" data-on={venue === v.key} onClick={() => setVenue(venue === v.key ? null : v.key)}>
-                    {v.emoji} {v.label}
+                    {v.label}
                   </button>
                 ))}
               </div>

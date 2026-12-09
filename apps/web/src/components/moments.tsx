@@ -33,7 +33,7 @@ export function Moments({ filmId, runtime, watched, viewerId }: { filmId: number
       <div className="card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-mute">
-            🛡️ Escudo de spoiler: mostrando momentos até <b className="text-cream">{fmt(upTo)}</b>
+            Escudo de spoiler: mostrando momentos até <b className="text-cream">{fmt(upTo)}</b>
             {upTo >= total ? " (filme inteiro)" : ""}
           </p>
           <div className="flex gap-1.5">
@@ -75,7 +75,7 @@ export function Moments({ filmId, runtime, watched, viewerId }: { filmId: number
             Tipo
             <select value={kind} onChange={(e) => setKind(e.target.value)} className="input mt-1 w-auto py-1.5">
               {MOMENT_KINDS.map((k) => (
-                <option key={k.key} value={k.key}>{k.emoji} {k.label}</option>
+                <option key={k.key} value={k.key}>{k.label}</option>
               ))}
             </select>
           </label>
@@ -94,7 +94,7 @@ export function Moments({ filmId, runtime, watched, viewerId }: { filmId: number
               <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-ink bg-amber" />
               <div className="flex flex-wrap items-center gap-2 text-xs text-mute">
                 <span className="font-mono text-amber-2">{fmt(m.minute)}</span>
-                <span>{k?.emoji} {k?.label}</span>
+                <span>{k?.label}</span>
                 <span className="inline-flex items-center gap-1"><Avatar user={m.user} size={14} /> {m.user.displayName}</span>
                 {viewerId && viewerId !== m.user.id && <ReportButton targetType="moment" targetId={m.id} />}
                 {viewerId === m.user.id && (

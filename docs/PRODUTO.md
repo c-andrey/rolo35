@@ -5,10 +5,13 @@
 O Rolo 35 é um diário social de cinema (mesma *categoria* do Letterboxd, Filmow, Trakt, Serializd), feito para o público brasileiro.
 Registrar filmes, dar nota e escrever resenha são convenções da categoria — não pertencem a ninguém. O que **não** copiamos:
 nome, marca, identidade visual, textos, layout de páginas, a escala de cores verde/laranja/azul, termos característicos e
-recursos exclusivos de outros produtos. A identidade do Rolo 35 é própria: "sala de projeção" (noite azul-escura #0a0a12, luz dourada
-do projetor #ffc247, vermelho de poltrona #ef4f5a, creme de pipoca), títulos em Bricolage Grotesque, e a marca dos
-**rolo de filme 35 mm desenrolando sob o facho do projetor** (o rolo gira quando você sobe de nível).
-Desenho em `apps/web/src/components/logo.tsx` (`Mark`), `app/icon.svg` e `apps/mobile/assets/*.png`.
+recursos exclusivos de outros produtos. A identidade do Rolo 35 é própria: "revista de cinema" (dez/2026, substituiu a "sala de projeção", que
+parecia genérica/feita por IA). Papel #f7f4ec, tinta #141414 e um vermelho de capa #c4271a; tema escuro "papel preto"
+(#121110 / #efeadf / #f0503f), que segue o sistema ou o botão do cabeçalho. Títulos em Bodoni Moda, texto de resenha em
+Newsreader, interface em Archivo estreita em caixa alta. Sem emojis, sem cantos arredondados e sem degradês: a separação
+é feita por filetes (fino, grosso e duplo), como numa revista impressa. A marca é **"Rolo" em Bodoni com o "35" num
+quadrado vermelho**, como o número de uma edição. Desenho em `apps/web/src/components/logo.tsx` (`Logo`, `Mark`),
+`app/icon.png` e `apps/mobile/assets/*.png`.
 
 O diferencial está no que vem **depois** do registro: entender o próprio gosto e decidir o que ver — sozinho ou em grupo.
 

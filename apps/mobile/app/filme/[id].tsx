@@ -42,7 +42,7 @@ export default function Filme() {
           <T variant="mute">{f.year} · {formatRuntime(f.runtime)} · {f.countries.map(flagEmoji).join(" ")}</T>
           <T variant="small">{f.directors.map((x) => x.name).join(", ")}</T>
           <T variant="small">{f.genres.map((g) => g.name).join(" · ")}</T>
-          {d.community.average ? <T style={{ color: C.amber, fontSize: 20 }}>★ {(d.community.average / 2).toFixed(1)} <T variant="small">({d.community.watched} viram)</T></T> : null}
+          {d.community.average ? <T style={{ color: C.amber2, fontSize: 20 }}>★ {(d.community.average / 2).toFixed(1)} <T variant="small">({d.community.watched} viram)</T></T> : null}
         </View>
       </View>
       <View style={s.row}>
@@ -67,13 +67,13 @@ export default function Filme() {
       )}
       <View style={[s.row, { justifyContent: "space-between" }]}>
         <T variant="label">Momentos ({moments.length})</T>
-        <Chip label={shield ? "🛡️ revelar" : "🛡️ esconder"} on={!shield} onPress={() => setShield(!shield)} />
+        <Chip label={shield ? "Revelar" : "Esconder"} on={!shield} onPress={() => setShield(!shield)} />
       </View>
       {shield ? (
         <T variant="mute">Escondidos para evitar spoiler. Toque em revelar se já viu.</T>
       ) : (
         moments.map((m) => (
-          <View key={m.id} style={{ borderLeftWidth: 2, borderLeftColor: C.amber, paddingLeft: 10 }}>
+          <View key={m.id} style={{ borderLeftWidth: 2, borderLeftColor: C.amber2, paddingLeft: 10 }}>
             <T variant="small">{fmt(m.minute)} · {MOMENT_KINDS.find((k) => k.key === m.kind)?.emoji} · {m.user.displayName}</T>
             <T>{m.body}</T>
           </View>

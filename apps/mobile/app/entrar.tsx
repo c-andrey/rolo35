@@ -31,7 +31,7 @@ export default function Entrar() {
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={[s.pad, { flexGrow: 1, justifyContent: "center" }]}>
-        <T variant="label" style={{ color: C.amber }}>rolo 35</T>
+        <T variant="label" style={{ color: C.amber2 }}>Rolo 35</T>
         <T variant="title">{mode === "login" ? "Seu diário de cinema" : "Crie sua conta"}</T>
         <T variant="mute">Registre, duele, descubra seu DNA cinéfilo e escolha o filme da noite com a turma.</T>
         <View style={{ gap: 10, marginTop: 8 }}>

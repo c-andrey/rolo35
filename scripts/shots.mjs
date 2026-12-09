@@ -1,5 +1,5 @@
 // Screenshots das páginas para revisão visual. Uso:
-//   node scripts/shots.mjs [BASE] [saida] [login:senha] /rota1 /rota2 ...
+//   node scripts/shots.mjs [BASE] [saida] [login:senha] /rota1 /rota2 ...   (THEME=dark para o tema escuro)
 import { createRequire } from "node:module";
 import fs from "node:fs";
 const require = createRequire(import.meta.url);
@@ -9,7 +9,7 @@ const [base = "http://localhost:3200", out = "/tmp/shots", cred = "", ...routes]
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 for (const [w, h, tag] of [[1440, 900, "desk"], [390, 844, "mob"]]) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: process.env.THEME === "dark" ? "dark" : "light" });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
   page.on("console", (m) => m.type() === "error" && console.log("CONSOLE", m.text()));

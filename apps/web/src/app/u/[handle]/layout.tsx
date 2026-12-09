@@ -26,7 +26,7 @@ export default async function ProfileLayout(props: LayoutProps<"/u/[handle]">) {
         <Avatar user={u} size={88} />
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-4xl font-extrabold">{u.displayName}</h1>
-          <Link href={isMe ? "/progresso" : `/u/${u.handle}/desafios`} className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-amber/15 px-2.5 py-0.5 text-xs font-semibold text-amber-2 hover:bg-amber/25">
+          <Link href={isMe ? "/progresso" : `/u/${u.handle}/desafios`} className="mt-1 inline-flex items-center gap-1.5 bg-amber/15 px-2.5 py-0.5 text-xs font-semibold text-amber-2 hover:bg-amber/25">
             Nível {lvl.level} · {lvl.title}
           </Link>
           <p className="text-sm text-mute">
@@ -38,8 +38,8 @@ export default async function ProfileLayout(props: LayoutProps<"/u/[handle]">) {
             {viewer && !isMe && <FollowButton handle={u.handle} following={stats.iFollow} />}
             {isMe && <Link href="/config" className="btn btn-ghost">Editar perfil</Link>}
             {compat && (
-              <span className="inline-flex items-center gap-2 rounded-full border border-teal/40 bg-teal/10 px-3 py-1.5 text-sm text-teal" title={`${compat.commonCount} filmes em comum`}>
-                🤝 <b>{compat.score}%</b> de compatibilidade
+              <span className="inline-flex items-center gap-2 border border-teal px-3 py-1.5 text-sm text-teal" title={`${compat.commonCount} filmes em comum`}>
+                <b>{compat.score}%</b> de compatibilidade
               </span>
             )}
             {viewer && !isMe && <ReportButton targetType="user" targetId={u.id} />}

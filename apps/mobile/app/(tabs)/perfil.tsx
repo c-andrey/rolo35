@@ -15,7 +15,7 @@ type Progress = {
 };
 type Ch = { key: string; title: string; icon: string; value: number; goal: number; done: boolean };
 
-function Bar({ value, color = C.amber }: { value: number; color?: string }) {
+function Bar({ value, color = C.amber2 }: { value: number; color?: string }) {
   return (
     <View style={{ height: 8, backgroundColor: C.ink3, borderRadius: 4, overflow: "hidden" }}>
       <View style={{ height: 8, borderRadius: 4, width: `${Math.round(Math.min(1, value) * 100)}%`, backgroundColor: color }} />
@@ -34,7 +34,7 @@ function ProgressCard({ p, onClaim }: { p: Progress; onClaim: (key: string) => v
           <T variant="h2" style={{ color: C.amber2 }}>{level.title}</T>
         </View>
         <View style={{ alignItems: "center", backgroundColor: streak.atRisk ? "#ef4f5a33" : C.ink3, borderRadius: 12, padding: 8, minWidth: 64 }}>
-          <T variant="h2">🔥 {streak.weeks}</T>
+          <T variant="h2">{streak.weeks}</T>
           <T variant="small">{streak.weeks === 1 ? "semana" : "semanas"}</T>
         </View>
       </View>
@@ -50,7 +50,7 @@ function ProgressCard({ p, onClaim }: { p: Progress; onClaim: (key: string) => v
             <T style={{ flex: 1 }}>{m.icon} {m.description}</T>
             {m.claimed ? <T variant="small" style={{ color: C.teal }}>✓</T> : <T variant="small">{m.value}/{m.goal}</T>}
           </View>
-          <Bar value={m.value / m.goal} color={m.claimed ? C.teal : C.amber} />
+          <Bar value={m.value / m.goal} color={m.claimed ? C.teal : C.amber2} />
           {m.done && !m.claimed && <Button title={`Resgatar +${m.xp} XP`} onPress={() => onClaim(m.key)} />}
         </View>
       ))}

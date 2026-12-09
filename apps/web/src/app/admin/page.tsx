@@ -19,7 +19,7 @@ export default async function AdminHome(props: PageProps<"/admin">) {
   const stick = k.mau ? Math.round((k.dau / k.mau) * 100) : 0;
   return (
     <div className="space-y-8">
-      {demoMode() && <p className="rounded-lg bg-amber/15 px-3 py-2 text-sm text-amber-2">⚠ TMDB_API_KEY ausente: catálogo em modo demonstração.</p>}
+      {demoMode() && <p className="rounded-lg bg-amber/15 px-3 py-2 text-sm text-amber-2">TMDB_API_KEY ausente: catálogo em modo demonstração.</p>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
         {kpi("Usuários", k.users, `+${k.users_7d} em 7d · +${k.users_30d} em 30d`)}
         {kpi("Ativos hoje (DAU)", k.dau)}
@@ -81,7 +81,7 @@ export default async function AdminHome(props: PageProps<"/admin">) {
         </section>
         <section className="card p-5">
           <p className="label mb-3">Humor de chegada · local da sessão</p>
-          <Bars data={top.moods.map((m) => ({ label: MOODS_BEFORE.find((x) => x.key === m.mood)?.emoji ?? m.mood, value: m.n }))} color="var(--color-plum)" height={90} />
+          <Bars data={top.moods.map((m) => ({ label: MOODS_BEFORE.find((x) => x.key === m.mood)?.label ?? m.mood, value: m.n }))} color="var(--color-plum)" height={90} />
           <div className="mt-4"><Bars data={top.venues.map((v) => ({ label: VENUES.find((x) => x.key === v.venue)?.label ?? v.venue, value: v.n }))} color="var(--color-amber)" height={90} /></div>
         </section>
       </div>

@@ -24,7 +24,7 @@ export default function Registrar() {
       });
       router.back();
       // subiu de nível merece interrupção; "+XP" comum aparece no card de progresso do perfil
-      if (res.xp?.levelUp) Alert.alert("Subiu de nível! 🎉", `Nível ${res.xp.level}: ${res.xp.title}`);
+      if (res.xp?.levelUp) Alert.alert("Subiu de nível!", `Nível ${res.xp.level}: ${res.xp.title}`);
     } catch (e) {
       setErr(e instanceof ApiError ? e.message : "Erro");
     }
@@ -35,7 +35,7 @@ export default function Registrar() {
       <View style={s.row}>
         {[2, 4, 6, 8, 10].map((v) => (
           <Pressable key={v} onPress={() => setRating(rating === v ? v - 1 : rating === v - 1 ? null : v)} hitSlop={6}>
-            <Text style={{ fontSize: 38, color: (rating ?? 0) >= v ? C.amber : (rating ?? 0) === v - 1 ? C.amber2 : C.ink3 }}>{(rating ?? 0) === v - 1 ? "⯪" : "★"}</Text>
+            <Text style={{ fontSize: 38, color: (rating ?? 0) >= v ? C.amber2 : (rating ?? 0) === v - 1 ? C.amber2 : C.line }}>{(rating ?? 0) === v - 1 ? "⯪" : "★"}</Text>
           </Pressable>
         ))}
         <T variant="mute">{rating ? (rating / 2).toString().replace(".", ",") : "—"}</T>

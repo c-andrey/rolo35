@@ -19,7 +19,6 @@ export default async function Progresso() {
   return (
     <div className="space-y-10">
       <section className="card relative overflow-hidden p-6 sm:p-8">
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rotate-45 bg-gradient-to-b from-amber/25 to-transparent blur-2xl" />
         <div className="relative flex flex-wrap items-center gap-6">
           <Mark size={84} spin={pct >= 80} />
           <div className="min-w-0 flex-1">
@@ -41,14 +40,14 @@ export default async function Progresso() {
               <div className="text-xs text-mute">XP nesta semana</div>
             </div>
             <div className={`rounded-xl p-3 ${streak.atRisk ? "bg-rust/15 ring-1 ring-rust/50" : "bg-ink-3"}`}>
-              <div className="font-display text-3xl font-extrabold tabular-nums">🔥 {streak.weeks}</div>
+              <div className="font-display text-3xl font-extrabold tabular-nums">{streak.weeks}</div>
               <div className="text-xs text-mute">{streak.weeks === 1 ? "semana seguida" : "semanas seguidas"}</div>
             </div>
           </div>
         </div>
         <p className="relative mt-5 text-sm text-mute">
           {streak.atRisk
-            ? "⚠️ Sua sequência acaba no domingo: registre um filme nesta semana para mantê-la."
+            ? "Sua sequência acaba no domingo: registre um filme nesta semana para mantê-la."
             : streak.safeThisWeek
               ? `Sequência garantida nesta semana. Recorde: ${streak.best} ${streak.best === 1 ? "semana" : "semanas"}.`
               : "Registre um filme por semana para começar uma sequência."}
@@ -62,8 +61,7 @@ export default async function Progresso() {
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
             {p.missions.map((m) => (
               <div key={m.key} className={`card flex flex-col p-4 ${m.claimed ? "opacity-70" : m.done ? "border-amber/60" : ""}`}>
-                <div className="text-3xl">{m.icon}</div>
-                <h3 className="font-display mt-2 text-lg font-bold">{m.title}</h3>
+                <h3 className="font-display text-lg font-bold">{m.title}</h3>
                 <p className="flex-1 text-sm text-mute">{m.description}</p>
                 <div className="xp-bar mt-3"><span style={{ width: `${(m.value / m.goal) * 100}%` }} /></div>
                 <div className="mt-2 flex items-center justify-between gap-2">
@@ -98,7 +96,7 @@ export default async function Progresso() {
                 {table.slice(0, 15).map((r) => (
                   <li key={r.user.id} className={`flex items-center gap-3 px-4 py-2.5 ${r.me ? "bg-amber/10" : ""}`}>
                     <span className={`w-6 text-center font-display font-extrabold ${r.position <= 3 ? "text-amber-2" : "text-dim"}`}>
-                      {r.position <= 3 ? ["🥇", "🥈", "🥉"][r.position - 1] : r.position}
+                      {r.position}
                     </span>
                     <Avatar user={r.user} size={28} />
                     <Link href={`/u/${r.user.handle}`} className="min-w-0 flex-1 truncate text-sm hover:underline">

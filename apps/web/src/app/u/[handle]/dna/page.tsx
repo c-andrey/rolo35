@@ -19,7 +19,6 @@ export default async function DnaPage(props: PageProps<"/u/[handle]/dna">) {
   return (
     <div className="space-y-10">
       <section className="card relative overflow-hidden p-6 sm:p-8">
-        <div className="clap-stripes absolute inset-x-0 top-0 h-1.5 opacity-70" />
         <p className="label">Arquétipo</p>
         <h2 className="font-display mt-2 text-4xl text-amber-2">{d.archetype.title}</h2>
         <p className="mt-1 text-mute">{d.archetype.description}</p>
@@ -74,8 +73,8 @@ export default async function DnaPage(props: PageProps<"/u/[handle]/dna">) {
           <p className="label mb-3">Humor: como chega → como sai</p>
           {d.moodsBefore.length || d.moodsAfter.length ? (
             <div className="grid grid-cols-2 gap-4 text-sm">
-              <ul className="space-y-1">{d.moodsBefore.map((m) => <li key={m.mood}>{m.emoji} {m.label} <span className="text-mute">· {m.n}{m.avg ? ` · ${(m.avg / 2).toFixed(1)}★` : ""}</span></li>)}</ul>
-              <ul className="space-y-1">{d.moodsAfter.map((m) => <li key={m.mood}>{m.emoji} {m.label} <span className="text-mute">· {m.n}</span></li>)}</ul>
+              <ul className="space-y-1">{d.moodsBefore.map((m) => <li key={m.mood}>{m.label} <span className="text-mute">· {m.n}{m.avg ? ` · ${(m.avg / 2).toFixed(1)}★` : ""}</span></li>)}</ul>
+              <ul className="space-y-1">{d.moodsAfter.map((m) => <li key={m.mood}>{m.label} <span className="text-mute">· {m.n}</span></li>)}</ul>
             </div>
           ) : (
             <p className="text-sm text-mute">Conte seu humor ao registrar para descobrir, por exemplo, que você dá notas mais altas quando chega cansado.</p>

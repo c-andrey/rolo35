@@ -26,7 +26,7 @@ export function AddToList({ filmId, handle }: { filmId: number; handle: string }
   return (
     <div className="relative">
       <button className="btn btn-ghost" onClick={toggle}>
-        ☰ Lista
+        + Lista
       </button>
       {msg && <p className="absolute left-0 top-full mt-1 whitespace-nowrap text-xs text-teal">{msg}</p>}
       {open && (

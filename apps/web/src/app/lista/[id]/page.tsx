@@ -43,7 +43,7 @@ export default async function ListaPage(props: PageProps<"/lista/[id]">) {
         <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 md:grid-cols-6">
           {list.items.map((i) => (
             <div key={i.film.id} className={`relative ${i.watched ? "" : "opacity-90"}`}>
-              {list.ranked && <span className="font-display absolute -left-2 -top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-amber text-ink">{i.position}</span>}
+              {list.ranked && <span className="font-display absolute -left-2 -top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-amber text-on-amber">{i.position}</span>}
               <Poster film={i.film} />
               {i.watched && <span className="absolute bottom-1 right-1 rounded bg-teal px-1 text-[10px] font-bold text-ink">✓ visto</span>}
               {i.note && <p className="mt-1 text-xs text-mute">{i.note}</p>}

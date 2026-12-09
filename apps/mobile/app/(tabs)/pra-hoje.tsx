@@ -28,7 +28,7 @@ export default function PraHoje() {
       <T variant="label">Tempo disponível</T>
       <View style={s.wrap}>{[[90, "1h30"], [120, "2h"], [150, "2h30"], [0, "Sem pressa"]].map(([v, l]) => <Chip key={v} label={String(l)} on={max === v} onPress={() => setMax(Number(v))} />)}</View>
       {user && user.providers.length > 0 && <Chip label="Só nos meus streamings" on={mine} onPress={() => setMine(!mine)} />}
-      <Button title="🎬 Sugerir filmes" onPress={go} />
+      <Button title="Sugerir filmes" onPress={go} />
       {res && (
         <>
           <T variant="label">Da sua watchlist</T>

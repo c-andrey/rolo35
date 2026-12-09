@@ -24,7 +24,7 @@ export default async function Watchlist(props: PageProps<"/watchlist">) {
         <div className="flex gap-2">
           <Link href="/watchlist" className="chip" data-on={!mine}>Todos</Link>
           {user.providers.length > 0 ? <Link href="/watchlist?mine=1" className="chip" data-on={mine}>Nos meus streamings</Link> : <Link href="/config" className="chip">Configurar streamings</Link>}
-          <Link href="/pra-hoje" className="btn btn-primary">🌙 Escolher pra hoje</Link>
+          <Link href="/pra-hoje" className="btn btn-primary">Escolher pra hoje</Link>
         </div>
       </div>
       {items.length ? <PosterGrid films={items.map((i) => i.film)} /> : <Empty>{mine ? "Nenhum filme da watchlist está nos seus streamings agora." : "Sua watchlist está vazia. Use “+ Watchlist” na página de um filme."}</Empty>}

@@ -79,8 +79,8 @@ export function HBars({ data, color = "var(--color-amber)" }: { data: { label: s
       {data.map((d) => (
         <li key={d.label} className="grid grid-cols-[110px_1fr_auto] items-center gap-3 text-sm">
           <span className="truncate text-mute">{d.label}</span>
-          <span className="h-2 rounded-full bg-ink-3">
-            <span className="block h-full rounded-full" style={{ width: `${(d.value / max) * 100}%`, background: color }} />
+          <span className="h-1.5 bg-line">
+            <span className="block h-full" style={{ width: `${(d.value / max) * 100}%`, background: color }} />
           </span>
           <span className="tabular-nums text-xs text-mute">{d.extra ?? d.value}</span>
         </li>

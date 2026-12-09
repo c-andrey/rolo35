@@ -1,16 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Archivo, Bodoni_Moda, Newsreader } from "next/font/google";
 import Link from "next/link";
 import { currentUser } from "@/server/auth";
 import { Avatar } from "@/components/ui";
 import { Logo } from "@/components/logo";
-import { HeaderSearch, LogoutButton } from "@/components/header-client";
+import { HeaderSearch, LogoutButton, ThemeToggle } from "@/components/header-client";
 import { XpToaster } from "@/components/xp-toast";
 import { TabBar } from "@/components/tab-bar";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["opsz", "wdth"] });
+// Bodoni nos títulos, Newsreader no texto das resenhas, Archivo (estreita) na interface.
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
+const bodoni = Bodoni_Moda({ variable: "--font-bodoni", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
+const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
+
+// Aplica o tema salvo antes da primeira pintura (sem piscar). Sem escolha salva, vale o do sistema.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3200"),
@@ -20,7 +25,14 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Rolo 35", locale: "pt_BR", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#0a0a12", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f4ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#121110" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
 
 const NAV = [
   { href: "/", label: "Início" },
@@ -33,28 +45,32 @@ const NAV = [
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const user = await currentUser();
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${bricolage.variable}`}>
+    <html lang="pt-BR" className={`${archivo.variable} ${bodoni.variable} ${newsreader.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-30 border-b border-line/80 bg-ink/85 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
+        <header className="rule-double sticky top-0 z-30 bg-ink">
+          <div className="mx-auto flex max-w-6xl items-center gap-5 px-4 py-3">
             <Link href="/" aria-label="Rolo 35 — início" className="shrink-0">
               <Logo />
             </Link>
-            <nav className="hidden items-center gap-1 md:flex">
+            <nav className="hidden items-center gap-5 md:flex">
               {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="rounded-full px-3 py-1.5 text-sm font-medium text-mute hover:bg-ink-3 hover:text-cream">
+                <Link key={n.href} href={n.href} className="label !text-cream hover:!text-amber-2">
                   {n.label}
                 </Link>
               ))}
             </nav>
             <div className="ml-auto flex items-center gap-2">
               <HeaderSearch />
+              <ThemeToggle />
               {user ? (
                 <details className="relative">
-                  <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full p-1 hover:bg-ink-3">
+                  <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full p-1 hover:opacity-80">
                     <Avatar user={user} size={30} />
                   </summary>
-                  <div className="card absolute right-0 mt-2 w-52 overflow-hidden py-1 text-sm shadow-2xl">
+                  <div className="absolute right-0 mt-2 w-56 overflow-hidden border border-rule bg-ink py-1 text-sm shadow-[6px_6px_0_var(--color-line)]">
                     <div className="border-b border-line px-4 py-2 text-xs text-mute">@{user.handle}</div>
                     <MenuLink href={`/u/${user.handle}`}>Meu perfil</MenuLink>
                     <MenuLink href="/progresso">Progresso e missões</MenuLink>
@@ -81,7 +97,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-28 sm:py-8 md:pb-8">{children}</main>
-        <footer className="border-t border-line py-8 pb-24 text-center text-xs text-dim md:pb-8">
+        <footer className="border-t border-rule py-8 pb-24 text-center text-xs text-mute md:pb-8">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4">
             <span>© {new Date().getFullYear()} Rolo 35</span>
             <Link href="/sobre" className="hover:text-mute">
@@ -92,7 +108,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <span className="inline-flex items-center gap-2">
               Dados de filmes por
-              <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer" className="font-semibold text-teal hover:underline">
+              <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer" className="font-semibold text-cream underline-offset-2 hover:underline">
                 TMDB
               </a>
             </span>
@@ -110,7 +126,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
 function MenuLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="block px-4 py-2 text-cream/90 hover:bg-ink-3 hover:text-amber-2">
+    <Link href={href} className="block px-4 py-2 text-cream hover:bg-ink-2 hover:text-amber-2">
       {children}
     </Link>
   );

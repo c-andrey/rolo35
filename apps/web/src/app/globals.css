@@ -1,52 +1,103 @@
 @import "tailwindcss";
 
-/* Rolo 35 — identidade "sala de projeção": noite azul-escura, luz dourada do projetor,
-   vermelho de poltrona e um creme de pipoca. Os nomes das variáveis são papéis:
-   amber = luz (ação principal), rust = poltrona (alerta/destaque), teal/plum = apoio. */
-@theme {
-  --color-ink: #0a0a12;
-  --color-ink-2: #11111c;
-  --color-ink-3: #1b1a2a;
-  --color-line: #2a2940;
-  --color-cream: #f5efe4;
-  --color-mute: #a6a3bb;
-  --color-dim: #6c6987;
-  --color-amber: #ffc247;
-  --color-amber-2: #ffd98a;
-  --color-rust: #ef4f5a;
-  --color-teal: #3ec5b0;
-  --color-plum: #8f7cf8;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+/* Rolo 35 — identidade "revista de cinema": papel, tinta preta e um vermelho de capa.
+   Dois temas: claro (papel) e escuro (papel preto). As cores são variáveis em :root e trocam com
+   data-theme no <html> (botão no cabeçalho) ou com o sistema, se a pessoa não escolheu.
+   Os nomes das utilidades são papéis, herdados da identidade anterior:
+   ink = fundo, ink-2/ink-3 = fundos de apoio, line = filete fino, rule = filete forte, cream = texto,
+   mute/dim = texto secundário, amber = ação principal (botão cheio), on-amber = texto sobre ela,
+   amber-2 = destaque/link (vermelho), rust = alerta, teal/plum = apoio (gráficos, sucesso). */
+:root {
+  --c-ink: #f7f4ec;
+  --c-ink-2: #f1ede3;
+  --c-ink-3: #e7e1d3;
+  --c-line: #d6cebd;
+  --c-rule: #141414;
+  --c-cream: #141414;
+  --c-mute: #5e5a53;
+  --c-dim: #8a8479;
+  --c-amber: #141414;
+  --c-on-amber: #f7f4ec;
+  --c-amber-2: #c4271a;
+  --c-rust: #c4271a;
+  --c-teal: #1d6a50;
+  --c-plum: #54469a;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --c-ink: #121110;
+  --c-ink-2: #1a1917;
+  --c-ink-3: #262420;
+  --c-line: #3a3731;
+  --c-rule: #efeadf;
+  --c-cream: #efeadf;
+  --c-mute: #aaa398;
+  --c-dim: #7d776d;
+  --c-amber: #efeadf;
+  --c-on-amber: #121110;
+  --c-amber-2: #f0503f;
+  --c-rust: #f0503f;
+  --c-teal: #5cc2a0;
+  --c-plum: #a89af0;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-ink: #121110;
+    --c-ink-2: #1a1917;
+    --c-ink-3: #262420;
+    --c-line: #3a3731;
+    --c-rule: #efeadf;
+    --c-cream: #efeadf;
+    --c-mute: #aaa398;
+    --c-dim: #7d776d;
+    --c-amber: #efeadf;
+    --c-on-amber: #121110;
+    --c-amber-2: #f0503f;
+    --c-rust: #f0503f;
+    --c-teal: #5cc2a0;
+    --c-plum: #a89af0;
+    color-scheme: dark;
+  }
 }
 
-html {
-  color-scheme: dark;
+@theme inline {
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-ink-3: var(--c-ink-3);
+  --color-line: var(--c-line);
+  --color-rule: var(--c-rule);
+  --color-cream: var(--c-cream);
+  --color-mute: var(--c-mute);
+  --color-dim: var(--c-dim);
+  --color-amber: var(--c-amber);
+  --color-on-amber: var(--c-on-amber);
+  --color-amber-2: var(--c-amber-2);
+  --color-rust: var(--c-rust);
+  --color-teal: var(--c-teal);
+  --color-plum: var(--c-plum);
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-display: var(--font-bodoni), Didot, "Bodoni 72", serif;
+}
+
+/* revista não tem canto arredondado (avatares continuam redondos: rounded-full) */
+@theme {
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
 }
 
 body {
   background: var(--color-ink);
   color: var(--color-cream);
   font-family: var(--font-sans);
+  word-spacing: 0.06em; /* a Archivo tem espaço estreito */
   -webkit-font-smoothing: antialiased;
-}
-
-/* grão de película bem sutil no fundo */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-
-main,
-header,
-footer {
-  position: relative;
-  z-index: 1;
 }
 
 /* em camada base: os utilitários font-* do Tailwind ainda podem sobrescrever o peso */
@@ -55,8 +106,25 @@ footer {
     font-family: var(--font-display);
     font-optical-sizing: auto;
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.012em;
   }
+}
+
+/* classes de componente em camada: utilitárias do Tailwind (hidden, px-6…) continuam valendo por cima */
+@layer components {
+/* rótulo de seção/chapéu: caixa alta estreita */
+.label,
+.kicker {
+  font-family: var(--font-sans);
+  font-stretch: 80%;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--color-mute);
+}
+.kicker {
+  color: var(--color-amber-2);
 }
 
 .btn {
@@ -64,16 +132,17 @@ footer {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border-radius: 999px;
-  padding: 0.55rem 1.1rem;
-  font-weight: 600;
-  font-size: 0.9rem;
-  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+  border: 1.5px solid transparent;
+  padding: 0.55rem 1rem;
+  font-family: var(--font-sans);
+  font-stretch: 85%;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
   cursor: pointer;
   white-space: nowrap;
-}
-.btn:active {
-  transform: scale(0.97);
 }
 .btn:disabled {
   opacity: 0.5;
@@ -81,43 +150,45 @@ footer {
 }
 .btn-primary {
   background: var(--color-amber);
-  color: #1a1306;
+  border-color: var(--color-amber);
+  color: var(--color-on-amber);
 }
 .btn-primary:hover {
   background: var(--color-amber-2);
+  border-color: var(--color-amber-2);
+  color: #fff;
 }
 .btn-ghost {
-  border: 1px solid var(--color-line);
+  border-color: var(--color-cream);
   color: var(--color-cream);
 }
 .btn-ghost:hover {
-  border-color: var(--color-amber);
+  border-color: var(--color-amber-2);
   color: var(--color-amber-2);
 }
 .btn-on {
-  border-color: var(--color-amber);
-  background: color-mix(in oklab, var(--color-amber) 16%, transparent);
+  border-color: var(--color-amber-2);
+  background: color-mix(in oklab, var(--color-amber-2) 8%, transparent);
   color: var(--color-amber-2);
 }
 
 .card {
   background: var(--color-ink-2);
   border: 1px solid var(--color-line);
-  border-radius: 1rem;
 }
 
 .input {
   width: 100%;
   background: var(--color-ink);
   border: 1px solid var(--color-line);
-  border-radius: 0.7rem;
+  border-bottom-color: var(--color-cream);
   padding: 0.6rem 0.8rem;
   color: var(--color-cream);
   outline: none;
 }
 .input:focus {
-  border-color: var(--color-amber);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-amber) 20%, transparent);
+  border-color: var(--color-cream);
+  box-shadow: inset 0 -2px 0 var(--color-amber-2);
 }
 
 .chip {
@@ -125,7 +196,6 @@ footer {
   align-items: center;
   gap: 0.3rem;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
   padding: 0.3rem 0.7rem;
   font-size: 0.82rem;
   color: var(--color-mute);
@@ -134,25 +204,22 @@ footer {
 }
 .chip:hover {
   color: var(--color-cream);
-  border-color: var(--color-dim);
+  border-color: var(--color-cream);
 }
 .chip[data-on="true"] {
   border-color: var(--color-amber);
-  color: var(--color-amber-2);
-  background: color-mix(in oklab, var(--color-amber) 14%, transparent);
+  background: var(--color-amber);
+  color: var(--color-on-amber);
 }
 
-.label {
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-mute);
-  font-weight: 600;
+/* filete duplo de revista (cabeçalho, separação de blocos grandes) */
+.rule-double {
+  border-bottom: 3px double var(--color-rule);
 }
-
-/* faixa diagonal (fita de "não ultrapasse" do cinema) */
-.clap-stripes {
-  background: repeating-linear-gradient(-45deg, var(--color-cream) 0 10px, var(--color-ink) 10px 20px);
+/* título de seção: filete grosso em cima */
+.section-head {
+  border-top: 3px solid var(--color-rule);
+  padding-top: 0.5rem;
 }
 
 .scroll-row {
@@ -165,8 +232,25 @@ footer {
   padding-bottom: 0.5rem;
 }
 
+/* texto das resenhas: serifa de leitura */
+.prose-review {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  line-height: 1.6;
+}
 .prose-review p + p {
   margin-top: 0.8em;
+}
+/* capitular */
+.drop-cap::first-letter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  float: left;
+  font-size: 3.3em;
+  line-height: 0.82;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--color-amber-2);
+}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -178,25 +262,18 @@ footer {
 
 /* gamificação: entrada do "+XP" e barra de progresso */
 @keyframes xp-pop {
-  0% { transform: translateY(16px) scale(0.92); opacity: 0; }
-  60% { transform: translateY(-3px) scale(1.03); opacity: 1; }
-  100% { transform: none; }
+  0% { transform: translateY(12px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
 }
-.xp-pop { animation: xp-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.xp-pop { animation: xp-pop 0.3s ease-out both; }
 .xp-bar {
-  height: 0.55rem;
-  border-radius: 999px;
-  background: var(--color-ink-3);
+  height: 0.4rem;
+  background: var(--color-line);
   overflow: hidden;
 }
 .xp-bar > span {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--color-amber), var(--color-amber-2));
-  box-shadow: 0 0 12px color-mix(in oklab, var(--color-amber) 60%, transparent);
+  background: var(--color-amber-2);
   transition: width 0.6s ease;
 }
-.reel-spin { transform-origin: 29px 29px; transform-box: view-box; animation: reel-spin 2.4s linear infinite; }
-@keyframes reel-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .reel-spin { animation: none; } }

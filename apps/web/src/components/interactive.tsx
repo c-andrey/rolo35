@@ -8,13 +8,20 @@ export function Spoiler({ children, by, reason }: { children: React.ReactNode; b
   const [open, setOpen] = useState(false);
   if (open) return <>{children}</>;
   const label =
-    by === "ai" ? `🤖 A IA detectou spoiler${reason ? `: ${reason.replace(/\.$/, "")}` : ""}`
-    : by === "community" ? "🙋 Leitores avisaram que esta resenha tem spoiler"
-    : by === "pending" ? "⏳ Checando spoilers desta resenha…"
-    : "⚠️ Esta resenha tem spoilers";
+    by === "ai" ? `a análise automática encontrou${reason ? `: ${reason.replace(/\.$/, "").toLowerCase()}` : " spoiler"}`
+    : by === "community" ? "leitores avisaram que esta resenha conta a trama"
+    : by === "pending" ? "checando se esta resenha tem spoiler…"
+    : "o autor avisou que esta resenha conta a trama";
+  const pending = by === "pending";
   return (
-    <button onClick={() => setOpen(true)} className={`w-full rounded-lg border border-dashed px-3 py-2 text-left text-sm ${by === "pending" ? "border-line text-mute" : "border-rust/40 bg-rust/5 text-rust"}`}>
-      {label} <span className="whitespace-nowrap opacity-80">— toque para ler</span>
+    <button
+      onClick={() => setOpen(true)}
+      className={`mt-2 flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-y px-0 py-2 text-left text-sm ${pending ? "border-line text-mute" : "border-rust text-rust"}`}
+    >
+      <span>
+        <b className="label !text-current">{pending ? "Aguarde" : "Spoiler"}</b> · {label}
+      </span>
+      <span className="whitespace-nowrap font-semibold underline-offset-2 hover:underline">Ler mesmo assim</span>
     </button>
   );
 }
@@ -92,10 +99,10 @@ export function WatchlistButton({ filmId, initial }: { filmId: number; initial: 
 /** Botão de denúncia (moderação → painel admin). */
 export function ReportButton({ targetType, targetId }: { targetType: "log" | "comment" | "moment" | "list" | "user"; targetId: string | number }) {
   const [state, setState] = useState<"idle" | "sent">("idle");
-  if (state === "sent") return <span className="text-[11px] text-dim">denunciado</span>;
+  if (state === "sent") return <span className="text-xs text-dim">denunciado</span>;
   return (
     <button
-      className="text-[11px] text-dim hover:text-rust"
+      className="text-xs text-mute hover:text-rust"
       onClick={async () => {
         const reason = window.prompt("O que há de errado com este conteúdo?");
         if (!reason || reason.trim().length < 3) return;
@@ -107,7 +114,7 @@ export function ReportButton({ targetType, targetId }: { targetType: "log" | "co
         }
       }}
     >
-      denunciar
+      Denunciar
     </button>
   );
 }
@@ -117,10 +124,10 @@ export function SpoilerFlagButton({ logId }: { logId: number }) {
   const [state, setState] = useState<"idle" | "sent" | "hidden">("idle");
   const router = useRouter();
   if (state !== "idle")
-    return <span className="text-[11px] text-dim">{state === "hidden" ? "escondida, valeu!" : "aviso enviado"}</span>;
+    return <span className="text-xs text-dim">{state === "hidden" ? "escondida, valeu!" : "aviso enviado"}</span>;
   return (
     <button
-      className="text-[11px] text-dim hover:text-rust"
+      className="text-xs text-mute hover:text-rust"
       title="Avise se esta resenha revela a trama. Com 3 avisos ela fica escondida para os outros."
       onClick={async () => {
         if (!window.confirm("Esta resenha conta algo que estraga o filme (final, reviravolta, quem morre)?")) return;
@@ -133,7 +140,7 @@ export function SpoilerFlagButton({ logId }: { logId: number }) {
         }
       }}
     >
-      tem spoiler?
+      Tem spoiler?
     </button>
   );
 }
@@ -142,9 +149,9 @@ export function SpoilerFlagButton({ logId }: { logId: number }) {
 export function SpoilerAppeal({ logId, reason, by = "ai" }: { logId: number; reason: string | null; by?: "ai" | "community" }) {
   const [sent, setSent] = useState(false);
   return (
-    <div className="mb-4 rounded-lg border border-rust/30 bg-rust/5 p-3 text-sm">
+    <div className="mb-4 border-y border-rust py-3 text-sm">
       <p className="text-cream">
-        {by === "community" ? "🙋 Alguns leitores avisaram que sua resenha tem spoiler" : `🤖 A análise automática marcou sua resenha como spoiler${reason ? ` (${reason.replace(/\.$/, "")})` : ""}`}.
+        {by === "community" ? "Alguns leitores avisaram que sua resenha tem spoiler" : `A análise automática marcou sua resenha como spoiler${reason ? ` (${reason.replace(/\.$/, "")})` : ""}`}.
       </p>
       <p className="mt-1 text-mute">Ela continua publicada, mas aparece escondida atrás do “toque para ler” para os outros.</p>
       {sent ? (
