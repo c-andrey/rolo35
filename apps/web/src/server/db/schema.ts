@@ -340,3 +340,38 @@ export const missionClaims = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.week, t.mission] }), index("mission_claims_created_idx").on(t.createdAt)],
 );
+
+// ───────────── Minijogos (Fotograma, Filmografia, Elenco) ─────────────
+
+/** Desafio do dia: sorteado na primeira requisição do dia e igual para todo mundo. */
+export const gameDaily = pgTable(
+  "game_daily",
+  {
+    game: text("game").notNull(),
+    day: date("day").notNull(),
+    target: jsonb("target").$type<Record<string, unknown>>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.game, t.day] })],
+);
+
+/** Uma partida. day = null é treino livre (não vale XP). O alvo fica só no servidor até a partida acabar. */
+export const gamePlays = pgTable(
+  "game_plays",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    game: text("game").notNull(),
+    day: date("day"),
+    target: jsonb("target").$type<Record<string, unknown>>().notNull(),
+    state: jsonb("state").$type<Record<string, unknown>>().notNull().default({}),
+    status: text("status", { enum: ["playing", "won", "lost"] }).notNull().default("playing"),
+    score: integer("score").notNull().default(0),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("game_plays_daily_uq").on(t.userId, t.game, t.day).where(sql`${t.day} is not null`),
+    index("game_plays_user_idx").on(t.userId, t.startedAt),
+  ],
+);

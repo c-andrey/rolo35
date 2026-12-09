@@ -36,6 +36,8 @@ async function xpBySource(ids: string[], since: string | null): Promise<Map<stri
         and (select count(*) from list_items i where i.list_id = l.id) >= 3 group by 1
     union all select g.user_id, 'like', (count(*) * ${XP.like})::int from log_likes k join logs g on g.id = k.log_id
       where g.user_id in ${ids} and k.user_id <> g.user_id and k.created_at >= ${from} group by 1
+    union all select user_id, 'game', (count(*) * ${XP.game})::int from game_plays
+      where user_id in ${ids} and day is not null and status = 'won' and finished_at >= ${from} group by 1
     union all select user_id, 'mission', (count(*) * ${XP.mission})::int from mission_claims
       where user_id in ${ids} and created_at >= ${from} group by 1`);
   for (const r of rows) out.get(r.user_id)![r.source] = r.xp;

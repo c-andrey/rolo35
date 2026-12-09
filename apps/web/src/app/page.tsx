@@ -97,6 +97,7 @@ export default async function Home(props: PageProps<"/">) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/pra-hoje" className="btn btn-primary">Pra hoje</Link>
+          <Link href="/jogos" className="btn btn-ghost">Jogos do dia</Link>
           <Link href="/duelos" className="btn btn-ghost">Duelar</Link>
           <Link href="/busca" className="btn btn-ghost">+ Registrar filme</Link>
         </div>

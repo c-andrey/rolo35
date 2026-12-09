@@ -37,6 +37,7 @@ export default function Home() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
             {trend.map((f) => <Poster key={f.id} film={f} width={96} />)}
           </ScrollView>
+          <Pressable onPress={() => router.push("/jogos")}><Card><T variant="h2">Jogos do dia</T><T variant="mute">Fotograma, Filmografia e Elenco: um desafio novo por dia.</T></Card></Pressable>
           <Pressable onPress={() => router.push("/cineclubes")}><Card><T variant="h2">Cineclubes</T><T variant="mute">Votem juntos no filme da noite.</T></Card></Pressable>
           <T variant="label">Da sua rede</T>
         </View>

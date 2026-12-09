@@ -87,6 +87,16 @@ O autor vê o aviso e pode pedir revisão (vira denúncia “Contestação de sp
 Falhou 5 vezes = “error” (não esconde). Sem nenhuma chave de IA, nada é analisado. Ordem: `SPOILER_PROVIDERS`;
 modelo do Claude: `SPOILER_MODEL` (padrão `claude-haiku-5-5`, esforço baixo). A página de privacidade avisa do envio do texto ao provedor.
 
+## Minijogos (`/jogos`)
+Três jogos com **desafio do dia** (igual para todo mundo, sorteado na primeira visita do dia, sem repetir alvo em 1 ano)
+e **treino livre** (não vale XP). Vencer o do dia vale 10 XP (fonte `game`).
+- **Fotograma**: 6 fotos de cena do TMDB (sem texto), da menos para a mais famosa; as primeiras aparecem ampliadas.
+- **Filmografia**: um diretor e 2 minutos para escrever filmes dele (aceita título em PT, original, sem subtítulo e
+  erro leve de digitação). No fim, a filmografia com ano e nota média do TMDB. Vence com 3 acertos.
+- **Elenco**: do 6º nome do elenco ao protagonista; depois do 4º erro aparece o ano.
+O alvo fica só no servidor até o fim da partida. Nota é a do TMDB (a do IMDb não tem licença para uso comercial).
+Resultado compartilhável em texto ("Rolo 35 · Fotograma nº 3 · 2/6 ✕ ✓").
+
 ## Gamificação
 Tudo derivado do que a pessoa já faz (sem contador que dê para inflar): XP por ação com **limites diários**
 (10 filmes, 10 Momentos, 40 duelos por dia — importação de CSV não vira atalho de nível), 10 níveis com nomes de

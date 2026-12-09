@@ -12,6 +12,7 @@ export const XP_RULES = [
   { key: "list", label: "Lista com 3+ filmes", xp: 10 },
   { key: "like", label: "Curtida recebida", xp: 2 },
   { key: "mission", label: "Missão da semana", xp: 50 },
+  { key: "game", label: "Jogo do dia vencido", xp: 10, note: "Fotograma, Filmografia e Elenco" },
   { key: "challenge", label: "Desafio concluído", xp: 100 },
 ] as const;
 export type XpSource = (typeof XP_RULES)[number]["key"];

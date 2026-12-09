@@ -346,3 +346,69 @@ export async function loadDemoCatalog() {
   for (const d of DEMO_FILMS) await upsertFilm(demoRow(d));
   await db.execute(dsql`select 1`);
 }
+
+// ───────── Minijogos (server/games.ts) ─────────
+
+export const imageUrl = posterUrl;
+
+/** Filmes bem conhecidos (muitos votos no TMDB): base dos desafios. Ordem estável no dia (cache de 1 dia). */
+export async function gamePool(pages = 10): Promise<FilmSummary[]> {
+  if (demoMode()) return [...DEMO_FILMS].sort((a, b) => b.popularity - a.popularity).map(demoSummary);
+  const all: FilmSummary[] = [];
+  for (let page = 1; page <= pages; page++) {
+    const data = await tmdbGet<TmdbPage>(
+      "/discover/movie",
+      { language: LANG, sort_by: "vote_count.desc", "vote_count.gte": 3000, include_adult: "false", page },
+      86400,
+    );
+    all.push(...data.results.map(listItemToSummary));
+    if (page >= data.total_pages) break;
+  }
+  return all;
+}
+
+/** Fotos de cena sem texto (backdrops sem idioma), da mais votada para a menos. */
+export async function movieStills(id: number): Promise<string[]> {
+  const data = await tmdbGet<{ backdrops: { file_path: string; vote_average: number; vote_count: number }[] }>(
+    `/movie/${id}/images`,
+    { include_image_language: "null" },
+    7 * 86400,
+  );
+  return [...data.backdrops].sort((a, b) => b.vote_count - a.vote_count || b.vote_average - a.vote_average).map((b) => b.file_path);
+}
+
+export async function movieCredits(id: number) {
+  const data = await tmdbGet<{
+    cast: { id: number; name: string; character: string; order: number; profile_path: string | null }[];
+    crew: { id: number; name: string; job: string; profile_path: string | null }[];
+  }>(`/movie/${id}/credits`, { language: LANG }, 7 * 86400);
+  return {
+    cast: [...data.cast].sort((a, b) => a.order - b.order),
+    directors: data.crew.filter((c) => c.job === "Director"),
+  };
+}
+
+/** Filmes que a pessoa dirigiu (já lançados e com votos suficientes para não serem curtas obscuros). */
+export async function directedFilms(personId: number) {
+  const [person, credits] = await Promise.all([
+    tmdbGet<{ id: number; name: string; profile_path: string | null }>(`/person/${personId}`, { language: LANG }, 7 * 86400),
+    tmdbGet<{
+      crew: { id: number; title: string; original_title: string; release_date?: string; job: string; vote_average: number; vote_count: number; poster_path: string | null }[];
+    }>(`/person/${personId}/movie_credits`, { language: LANG }, 7 * 86400),
+  ]);
+  const today = new Date().toISOString().slice(0, 10);
+  const seen = new Set<number>();
+  const films = credits.crew
+    .filter((c) => c.job === "Director" && c.release_date && c.release_date <= today && c.vote_count >= 80)
+    .filter((c) => !seen.has(c.id) && seen.add(c.id))
+    .map((c) => ({
+      id: c.id,
+      title: c.title,
+      originalTitle: c.original_title,
+      year: Number(c.release_date!.slice(0, 4)),
+      vote: Math.round(c.vote_average * 10) / 10,
+      posterPath: c.poster_path,
+    }))
+    .sort((a, b) => a.year - b.year);
+  return { id: person.id, name: person.name, profilePath: person.profile_path, films };
+}

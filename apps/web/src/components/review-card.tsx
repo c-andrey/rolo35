@@ -47,7 +47,7 @@ export function ReviewCard({ log, viewerId, showFilm = true }: { log: LogEntry; 
         {showFilm && (
           <h3 className="mt-1">
             <Link href={`/filme/${log.film.id}`} className="font-display text-2xl leading-tight hover:text-amber-2">
-              {log.film.title} <span className="font-normal text-mute">{log.film.year}</span>
+              {log.film.title} <span className="font-sans text-base font-normal text-mute">{log.film.year}</span>
             </Link>
           </h3>
         )}

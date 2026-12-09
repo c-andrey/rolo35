@@ -38,6 +38,7 @@ const NAV = [
   { href: "/", label: "Início" },
   { href: "/pra-hoje", label: "Pra hoje" },
   { href: "/duelos", label: "Duelos" },
+  { href: "/jogos", label: "Jogos" },
   { href: "/cineclubes", label: "Cineclubes" },
   { href: "/listas", label: "Listas" },
 ];

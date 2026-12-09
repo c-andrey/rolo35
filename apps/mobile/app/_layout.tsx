@@ -20,6 +20,8 @@ export default function RootLayout() {
         <Stack.Screen name="filme/[id]" options={{ title: "" }} />
         <Stack.Screen name="registrar/[id]" options={{ title: "Registrar", presentation: "modal" }} />
         <Stack.Screen name="cineclube/[id]" options={{ title: "Cineclube" }} />
+        <Stack.Screen name="jogos" options={{ title: "Jogos" }} />
+        <Stack.Screen name="jogo/[game]" options={{ title: "Jogo" }} />
       </Stack>
     </AuthProvider>
   );

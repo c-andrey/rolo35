@@ -46,5 +46,6 @@ cd apps/mobile && npx tsc --noEmit && CI=1 npx expo export --platform android   
 | Gamificação (XP, níveis, sequência, missões, liga) | regras em `packages/shared/src/game.ts` (+ teste), cálculo em `src/server/game.ts`, `app/progresso/*`, `components/xp-toast.tsx`, card no perfil do app |
 | Identidade visual ("revista de cinema", temas claro/escuro) | `app/globals.css` (variáveis `--c-*` por tema + @theme inline), `components/logo.tsx`, `ThemeToggle` em `components/header-client.tsx`, `app/icon.png`, `apps/mobile/src/ui.tsx` (LIGHT/DARK, segue o sistema), `apps/mobile/assets/*` |
 | Spoiler por IA | `src/server/spoilers.ts` (cadeia de provedores `ALL`: grátis primeiro, Claude por último; fila em `logs.spoiler_ai`, worker iniciado em `src/instrumentation.ts`), `components/interactive.tsx` (`Spoiler`, `SpoilerAppeal`), `app/admin/spoilers/*`, `ReviewText` no app |
+| Minijogos (Fotograma, Filmografia, Elenco) | `src/server/games.ts` (alvo secreto em `game_plays.target`, desafio do dia em `game_daily`), TMDB em `gamePool`/`movieStills`/`movieCredits`/`directedFilms` (`tmdb.ts`), `app/jogos/*`, `apps/mobile/app/jogos.tsx` e `jogo/[game].tsx` |
 | Admin | `src/server/admin.ts`, `app/admin/*` |
 | Deploy | `Dockerfile`, `docker/entrypoint.sh`, `compose*.yaml`, `.github/workflows/*`, `deploy/claquete.caddy` |
