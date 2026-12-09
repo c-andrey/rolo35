@@ -77,7 +77,7 @@ responde `{spoiler, reason}` em JSON validado. Enquanto está pendente, quem nã
 “toque para ler”; se a IA achar spoiler, continua assim com o motivo (“Conta quem morre.”, sem revelar nada).
 O autor vê o aviso e pode pedir revisão (vira denúncia “Contestação de spoiler”); o admin corrige em `/admin/spoilers`.
 Falhou 5 vezes = “error” (não esconde). Sem `ANTHROPIC_API_KEY`, nada é analisado. Modelo: `SPOILER_MODEL`
-(padrão `claude-opus-5-5`, esforço baixo). A página de privacidade avisa do envio do texto ao provedor.
+(padrão `claude-haiku-5-5`, esforço baixo). A página de privacidade avisa do envio do texto ao provedor.
 
 ## Gamificação
 Tudo derivado do que a pessoa já faz (sem contador que dê para inflar): XP por ação com **limites diários**

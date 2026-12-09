@@ -9,8 +9,13 @@ import { z } from "zod";
 import { db } from "./db";
 import { notFound } from "./http";
 
-const MODEL = process.env.SPOILER_MODEL || "claude-opus-5-5";
+const MODEL = process.env.SPOILER_MODEL || "claude-haiku-5-5";
 const MAX_TRIES = 5;
+// Haiku não tem fallback no servidor (a API devolve 400 se mandar `fallbacks`); nos outros modelos, se o
+// modelo recusar, outro assume.
+const FALLBACK = MODEL.includes("haiku")
+  ? {}
+  : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const };
 
 export const spoilerAiEnabled = () => !!process.env.ANTHROPIC_API_KEY;
 
@@ -52,8 +57,7 @@ export async function classifyReview(film: { title: string; year: number | null;
   const res = await anthropic().beta.messages.parse({
     model: MODEL,
     max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    ...FALLBACK,
     output_config: { effort: "low", format: betaZodOutputFormat(Verdict) },
     system: SYSTEM,
     messages: [
