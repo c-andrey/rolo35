@@ -4,11 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { api, ApiError } from "@/lib/api";
 
-export function Spoiler({ children, by, reason }: { children: React.ReactNode; by?: "author" | "ai" | "pending" | null; reason?: string | null }) {
+export function Spoiler({ children, by, reason }: { children: React.ReactNode; by?: "author" | "ai" | "community" | "pending" | null; reason?: string | null }) {
   const [open, setOpen] = useState(false);
   if (open) return <>{children}</>;
   const label =
     by === "ai" ? `🤖 A IA detectou spoiler${reason ? `: ${reason.replace(/\.$/, "")}` : ""}`
+    : by === "community" ? "🙋 Leitores avisaram que esta resenha tem spoiler"
     : by === "pending" ? "⏳ Checando spoilers desta resenha…"
     : "⚠️ Esta resenha tem spoilers";
   return (
@@ -111,12 +112,40 @@ export function ReportButton({ targetType, targetId }: { targetType: "log" | "co
   );
 }
 
+/** Leitor avisa "tem spoiler". Com 3 avisos de pessoas diferentes a resenha fica escondida até a moderação decidir. */
+export function SpoilerFlagButton({ logId }: { logId: number }) {
+  const [state, setState] = useState<"idle" | "sent" | "hidden">("idle");
+  const router = useRouter();
+  if (state !== "idle")
+    return <span className="text-[11px] text-dim">{state === "hidden" ? "escondida, valeu!" : "aviso enviado"}</span>;
+  return (
+    <button
+      className="text-[11px] text-dim hover:text-rust"
+      title="Avise se esta resenha revela a trama. Com 3 avisos ela fica escondida para os outros."
+      onClick={async () => {
+        if (!window.confirm("Esta resenha conta algo que estraga o filme (final, reviravolta, quem morre)?")) return;
+        try {
+          const r = await api<{ hidden: boolean }>(`/logs/${logId}/spoiler-flag`, { body: {} });
+          setState(r.hidden ? "hidden" : "sent");
+          if (r.hidden) router.refresh();
+        } catch (e) {
+          alert(e instanceof ApiError ? e.message : "Erro ao enviar");
+        }
+      }}
+    >
+      tem spoiler?
+    </button>
+  );
+}
+
 /** Para o autor: a IA escondeu a resenha como spoiler — pedir revisão manda para a moderação. */
-export function SpoilerAppeal({ logId, reason }: { logId: number; reason: string | null }) {
+export function SpoilerAppeal({ logId, reason, by = "ai" }: { logId: number; reason: string | null; by?: "ai" | "community" }) {
   const [sent, setSent] = useState(false);
   return (
     <div className="mb-4 rounded-lg border border-rust/30 bg-rust/5 p-3 text-sm">
-      <p className="text-cream">🤖 A análise automática marcou sua resenha como spoiler{reason ? ` (${reason.replace(/\.$/, "")})` : ""}.</p>
+      <p className="text-cream">
+        {by === "community" ? "🙋 Alguns leitores avisaram que sua resenha tem spoiler" : `🤖 A análise automática marcou sua resenha como spoiler${reason ? ` (${reason.replace(/\.$/, "")})` : ""}`}.
+      </p>
       <p className="mt-1 text-mute">Ela continua publicada, mas aparece escondida atrás do “toque para ler” para os outros.</p>
       {sent ? (
         <p className="mt-2 text-xs text-teal">Pedido enviado. A moderação vai revisar.</p>

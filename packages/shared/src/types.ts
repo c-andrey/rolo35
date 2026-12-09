@@ -67,7 +67,7 @@ export interface LogEntry {
   /** true = mostrar escondido ("toque para ler"). */
   spoilers: boolean;
   /** Por que está escondido: o autor marcou, a IA detectou, ou a análise ainda está rodando. */
-  spoilerBy: "author" | "ai" | "pending" | null;
+  spoilerBy: "author" | "ai" | "community" | "pending" | null;
   /** Motivo da IA, sem revelar o spoiler (ex.: "Revela o final."). */
   spoilerReason: string | null;
   moodBefore: string | null;

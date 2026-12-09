@@ -91,6 +91,7 @@ type LogRow = {
   spoilers: boolean;
   spoiler_ai: string | null;
   spoiler_ai_reason: string | null;
+  spoiler_ai_by: string | null;
   mood_before: string | null;
   mood_after: string | null;
   dims: Record<string, number>;
@@ -113,7 +114,8 @@ type LogRow = {
 /** Quem vê a resenha escondida: marcação do autor, veredito da IA, ou análise ainda pendente (menos para o próprio autor). */
 function spoilerState(r: LogRow, viewerId: string | null): Pick<LogEntry, "spoilers" | "spoilerBy" | "spoilerReason"> {
   if (r.spoilers) return { spoilers: true, spoilerBy: "author", spoilerReason: null };
-  if (r.spoiler_ai === "spoiler") return { spoilers: true, spoilerBy: "ai", spoilerReason: r.spoiler_ai_reason };
+  if (r.spoiler_ai === "spoiler")
+    return { spoilers: true, spoilerBy: r.spoiler_ai_by === "community" ? "community" : "ai", spoilerReason: r.spoiler_ai_reason };
   if (r.spoiler_ai === "pending" && r.u_id !== viewerId) return { spoilers: true, spoilerBy: "pending", spoilerReason: null };
   return { spoilers: false, spoilerBy: null, spoilerReason: null };
 }
@@ -143,7 +145,7 @@ function mapLog(r: LogRow, viewerId: string | null): LogEntry {
 /** Consulta base de registros com autor, filme e contadores. `where` recebe aliases l (logs), u, f. */
 export async function queryLogs(where: SQL, viewerId: string | null, opts: { limit?: number; offset?: number; order?: SQL } = {}) {
   const rows = await db.execute<LogRow>(dsql`
-    select l.id, l.watched_on::text as watched_on, l.rating, l.liked, l.rewatch, l.review, l.spoilers, l.spoiler_ai, l.spoiler_ai_reason, l.mood_before, l.mood_after,
+    select l.id, l.watched_on::text as watched_on, l.rating, l.liked, l.rewatch, l.review, l.spoilers, l.spoiler_ai, l.spoiler_ai_reason, l.spoiler_ai_by, l.mood_before, l.mood_after,
       l.dims, l.venue, l.created_at,
       u.id as u_id, u.handle as u_handle, u.display_name as u_name, u.bio as u_bio, u.avatar_color as u_color,
       f.id as f_id, f.title as f_title, f.year as f_year, f.poster_path as f_poster,

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MOODS_AFTER, MOODS_BEFORE, VENUES, type LogEntry } from "@claquete/shared";
 import { Avatar, Poster, Stars, formatDate } from "./ui";
-import { LikeButton, ReportButton, Spoiler } from "./interactive";
+import { LikeButton, ReportButton, Spoiler, SpoilerFlagButton } from "./interactive";
 
 export function MoodBadges({ log }: { log: Pick<LogEntry, "moodBefore" | "moodAfter" | "venue"> }) {
   const b = MOODS_BEFORE.find((m) => m.key === log.moodBefore);
@@ -66,6 +66,7 @@ export function ReviewCard({ log, viewerId, showFilm = true }: { log: LogEntry; 
           <Link href={`/registro/${log.id}#comentarios`} className="text-xs text-mute hover:text-cream">
             💬 {log.comments}
           </Link>
+          {viewerId && viewerId !== log.user.id && log.review && !log.spoilers && <SpoilerFlagButton logId={log.id} />}
           {viewerId && viewerId !== log.user.id && <ReportButton targetType="log" targetId={log.id} />}
         </div>
       </div>

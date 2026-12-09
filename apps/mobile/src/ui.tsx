@@ -1,8 +1,10 @@
 // Peças visuais do app — mesma identidade "sala de projeção" da web.
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View, type TextProps, type ViewStyle } from "react-native";
+import { Alert, Image, Pressable, StyleSheet, Text, View, type TextProps, type ViewStyle } from "react-native";
 import { useRouter } from "expo-router";
 import type { FilmSummary } from "@claquete/shared";
+import { api, ApiError } from "./api";
+import { useAuth } from "./auth";
 
 export const C = {
   ink: "#0a0a12",
@@ -63,17 +65,55 @@ export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPr
 }
 
 /** Resenha com escudo de spoiler (autor marcou, IA detectou ou análise em andamento): toque para ler. */
-export function ReviewText({ log, lines }: { log: { review: string | null; spoilers: boolean; spoilerBy?: string | null; spoilerReason?: string | null }; lines?: number }) {
+type ReviewLog = { id: number; user: { id: string }; review: string | null; spoilers: boolean; spoilerBy?: string | null; spoilerReason?: string | null };
+
+export function ReviewText({ log, lines }: { log: ReviewLog; lines?: number }) {
   const [open, setOpen] = useState(false);
   if (!log.review) return null;
-  if (!log.spoilers || open) return <T numberOfLines={open ? undefined : lines} style={{ color: C.cream }}>{log.review}</T>;
+  if (!log.spoilers || open)
+    return (
+      <View style={{ gap: 4 }}>
+        <T numberOfLines={open ? undefined : lines} style={{ color: C.cream }}>{log.review}</T>
+        {!log.spoilers && <SpoilerFlag log={log} />}
+      </View>
+    );
   const label =
     log.spoilerBy === "ai" ? `🤖 A IA detectou spoiler${log.spoilerReason ? `: ${log.spoilerReason.replace(/\.$/, "")}` : ""}`
+    : log.spoilerBy === "community" ? "🙋 Leitores avisaram que tem spoiler"
     : log.spoilerBy === "pending" ? "⏳ Checando spoilers…"
     : "⚠️ Contém spoilers";
   return (
     <Pressable onPress={() => setOpen(true)} style={{ borderWidth: 1, borderStyle: "dashed", borderColor: C.rust, borderRadius: 8, padding: 8 }}>
       <T variant="small" style={{ color: log.spoilerBy === "pending" ? C.mute : C.rust }}>{label} — toque para ler</T>
+    </Pressable>
+  );
+}
+
+/** "tem spoiler?": 3 avisos de leitores diferentes escondem a resenha até a moderação decidir. */
+function SpoilerFlag({ log }: { log: ReviewLog }) {
+  const { user } = useAuth();
+  const [state, setState] = useState<"idle" | "sent" | "hidden">("idle");
+  if (!user || user.id === log.user.id) return null;
+  if (state !== "idle") return <T variant="small" style={{ color: C.mute }}>{state === "hidden" ? "Escondida, valeu!" : "Aviso enviado"}</T>;
+  const send = async () => {
+    try {
+      const r = await api<{ hidden: boolean }>(`/logs/${log.id}/spoiler-flag`, { body: {} });
+      setState(r.hidden ? "hidden" : "sent");
+    } catch (e) {
+      Alert.alert("Erro", e instanceof ApiError ? e.message : "Erro ao enviar");
+    }
+  };
+  return (
+    <Pressable
+      hitSlop={8}
+      onPress={() =>
+        Alert.alert("Tem spoiler?", "Esta resenha conta algo que estraga o filme (final, reviravolta, quem morre)?", [
+          { text: "Cancelar", style: "cancel" },
+          { text: "Sim, tem spoiler", style: "destructive", onPress: send },
+        ])
+      }
+    >
+      <T variant="small" style={{ color: C.mute }}>tem spoiler?</T>
     </Pressable>
   );
 }

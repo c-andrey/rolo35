@@ -71,6 +71,9 @@ Em Configurações → "Importar histórico": aceita os CSVs exportados pelo Let
 
 ## Spoiler por IA
 
+Leitores também podem avisar “tem spoiler?”: com 3 avisos de pessoas diferentes (`FLAGS_TO_HIDE`) a resenha
+fica escondida (`spoiler_ai_by = community`) até a moderação decidir; “não é spoiler” do admin vale mais que os avisos.
+
 Toda resenha nova ou editada (com 20+ caracteres e sem a marcação “contém spoilers” do autor) entra numa fila
 (`logs.spoiler_ai = pending`). Um worker no próprio servidor manda título, ano, sinopse e o texto para uma cadeia de
 IAs (planos grátis primeiro: Groq, NVIDIA, Mistral, Cloudflare, Gemini, OpenRouter; o Claude, pago, por último), que

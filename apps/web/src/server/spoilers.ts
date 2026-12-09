@@ -210,7 +210,48 @@ export async function queueSpoilerCheck(logId: number) {
     update logs set spoiler_ai = ${needs ? "pending" : null}, spoiler_ai_reason = null, spoiler_ai_by = null,
       spoiler_ai_at = null, spoiler_ai_tries = 0
     where id = ${logId}`);
+  // texto mudou: os avisos dos leitores eram sobre a versão anterior
+  await db.execute(dsql`
+    update reports set status = 'dismissed', resolved_at = now()
+    where target_type = 'log' and target_id = ${String(logId)} and status = 'open' and reason = ${FLAG_REASON}`);
   if (needs) kick();
+}
+
+// ───────── Aviso dos leitores ─────────
+
+export const FLAG_REASON = "Spoiler: um leitor avisou que esta resenha tem spoiler";
+/** Quantos leitores diferentes precisam avisar para a resenha ser escondida até a moderação decidir. */
+export const FLAGS_TO_HIDE = 3;
+
+/**
+ * Leitor avisa "isso é spoiler". Cada pessoa conta uma vez por resenha; com FLAGS_TO_HIDE avisos a resenha
+ * passa a aparecer escondida (by = community) e cai na fila do admin. Decisão do admin ("não é spoiler") vale
+ * mais que os avisos.
+ */
+export async function flagSpoiler(userId: string, logId: number) {
+  const [l] = await db.execute<{ user_id: string; review: string | null; spoilers: boolean; spoiler_ai: string | null; spoiler_ai_by: string | null }>(
+    dsql`select user_id, review, spoilers, spoiler_ai, spoiler_ai_by from logs where id = ${logId} and hidden_at is null`,
+  );
+  if (!l || !l.review) throw notFound("Resenha não encontrada");
+  if (l.user_id === userId) return { flags: 0, hidden: false };
+  await db.execute(dsql`
+    insert into reports (reporter_id, target_type, target_id, reason)
+    select ${userId}, 'log', ${String(logId)}, ${FLAG_REASON}
+    where not exists (select 1 from reports where reporter_id = ${userId} and target_type = 'log'
+      and target_id = ${String(logId)} and reason = ${FLAG_REASON} and status = 'open')`);
+  const [c] = await db.execute<{ n: number }>(dsql`
+    select count(distinct reporter_id)::int as n from reports
+    where target_type = 'log' and target_id = ${String(logId)} and reason = ${FLAG_REASON} and status = 'open'`);
+  const alreadyHidden = l.spoilers || l.spoiler_ai === "spoiler";
+  const adminCleared = l.spoiler_ai === "clean" && l.spoiler_ai_by === "admin";
+  if (c.n >= FLAGS_TO_HIDE && !alreadyHidden && !adminCleared) {
+    await db.execute(dsql`
+      update logs set spoiler_ai = 'spoiler', spoiler_ai_by = 'community', spoiler_ai_at = now(),
+        spoiler_ai_reason = 'Leitores avisaram que tem spoiler.'
+      where id = ${logId}`);
+    return { flags: c.n, hidden: true };
+  }
+  return { flags: c.n, hidden: alreadyHidden };
 }
 
 async function checkRow(r: Row) {
@@ -302,17 +343,19 @@ export async function moderateSpoiler(adminId: string, logId: number, action: z.
   // fecha as contestações do autor sobre esta resenha
   await db.execute(dsql`
     update reports set status = 'resolved', resolved_by = ${adminId}, resolved_at = now()
-    where target_type = 'log' and target_id = ${String(logId)} and status = 'open' and reason like 'Contestação de spoiler%'`);
+    where target_type = 'log' and target_id = ${String(logId)} and status = 'open' and (reason like 'Contestação de spoiler%' or reason = ${FLAG_REASON})`);
 }
 
 export async function spoilerQueue(status: "spoiler" | "error" | "pending" | "clean") {
-  const rows = await db.execute<{ id: number; contested: boolean; review: string; reason: string | null; by: string | null; at: Date | null; handle: string; title: string; year: number | null }>(dsql`
+  const rows = await db.execute<{ id: number; contested: boolean; flags: number; review: string; reason: string | null; by: string | null; at: Date | null; handle: string; title: string; year: number | null }>(dsql`
     select l.id, l.review, l.spoiler_ai_reason as reason, l.spoiler_ai_by as by, l.spoiler_ai_at as at, u.handle, f.title, f.year,
       exists(select 1 from reports r where r.target_type = 'log' and r.target_id = l.id::text and r.status = 'open'
-        and r.reason like 'Contestação de spoiler%') as contested
+        and r.reason like 'Contestação de spoiler%') as contested,
+      (select count(distinct r.reporter_id)::int from reports r where r.target_type = 'log' and r.target_id = l.id::text
+        and r.status = 'open' and r.reason = ${FLAG_REASON}) as flags
     from logs l join users u on u.id = l.user_id join films f on f.id = l.film_id
     where l.spoiler_ai = ${status} and l.hidden_at is null
-    order by contested desc, coalesce(l.spoiler_ai_at, l.created_at) desc limit 100`);
+    order by contested desc, flags desc, coalesce(l.spoiler_ai_at, l.created_at) desc limit 100`);
   const [c] = await db.execute<Record<string, number>>(dsql`
     select count(*) filter (where spoiler_ai = 'spoiler')::int as spoiler, count(*) filter (where spoiler_ai = 'clean')::int as clean,
       count(*) filter (where spoiler_ai = 'pending')::int as pending, count(*) filter (where spoiler_ai = 'error')::int as error
