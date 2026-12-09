@@ -20,7 +20,8 @@ Em **Settings → Environments → production → secrets**:
 | `VPS_SSH_KEY` | a mesma chave privada usada no Gamedle (par `~/.ssh/vps_deploy_actions`) |
 | `VPS_PORT` | opcional |
 | `TMDB_API_KEY` | chave do TMDB (sem ela produção roda em **modo demo**) |
-| `ANTHROPIC_API_KEY` | opcional: liga a análise de spoiler das resenhas por IA (console.anthropic.com → API Keys) |
+| `GROQ_API_KEY`, `NVIDIA_API_KEY`, `MISTRAL_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | opcionais, planos grátis: cadeia da análise de spoiler por IA (qualquer uma liga a análise; são as mesmas do Cumpriu, mas secrets são por repositório) |
+| `ANTHROPIC_API_KEY` | opcional e pago: Claude, último da cadeia de spoiler |
 | `BACKUP_PASSPHRASE` | opcional: senha para a cópia cifrada do banco ir como artifact |
 
 **Variables** (opcional): `SITE_URL` (padrão `http://187.77.254.161:8082` até ter domínio).

@@ -72,12 +72,14 @@ Em Configurações → "Importar histórico": aceita os CSVs exportados pelo Let
 ## Spoiler por IA
 
 Toda resenha nova ou editada (com 20+ caracteres e sem a marcação “contém spoilers” do autor) entra numa fila
-(`logs.spoiler_ai = pending`). Um worker no próprio servidor manda título, ano, sinopse e o texto para o Claude, que
-responde `{spoiler, reason}` em JSON validado. Enquanto está pendente, quem não é o autor vê a resenha atrás do
+(`logs.spoiler_ai = pending`). Um worker no próprio servidor manda título, ano, sinopse e o texto para uma cadeia de
+IAs (planos grátis primeiro: Groq, NVIDIA, Mistral, Cloudflare, Gemini, OpenRouter; o Claude, pago, por último), que
+responde `{spoiler, reason}` em JSON validado. Limite/sobrecarga tira o provedor da vez e passa ao próximo; se todos
+estiverem fora, a resenha espera na fila sem gastar tentativa. Enquanto está pendente, quem não é o autor vê a resenha atrás do
 “toque para ler”; se a IA achar spoiler, continua assim com o motivo (“Conta quem morre.”, sem revelar nada).
 O autor vê o aviso e pode pedir revisão (vira denúncia “Contestação de spoiler”); o admin corrige em `/admin/spoilers`.
-Falhou 5 vezes = “error” (não esconde). Sem `ANTHROPIC_API_KEY`, nada é analisado. Modelo: `SPOILER_MODEL`
-(padrão `claude-haiku-5-5`, esforço baixo). A página de privacidade avisa do envio do texto ao provedor.
+Falhou 5 vezes = “error” (não esconde). Sem nenhuma chave de IA, nada é analisado. Ordem: `SPOILER_PROVIDERS`;
+modelo do Claude: `SPOILER_MODEL` (padrão `claude-haiku-5-5`, esforço baixo). A página de privacidade avisa do envio do texto ao provedor.
 
 ## Gamificação
 Tudo derivado do que a pessoa já faz (sem contador que dê para inflar): XP por ação com **limites diários**

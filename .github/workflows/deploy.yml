@@ -6,7 +6,9 @@ name: CI / Deploy
 # Secrets (environment "production"; os mesmos nomes dos outros projetos da VPS):
 #   VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_PORT (opcional)
 #   TMDB_API_KEY   (API Key v3 OU Read Access Token v4 do TMDB; sem ele produção roda em MODO DEMO)
-#   ANTHROPIC_API_KEY (opcional: análise de spoiler das resenhas com IA; sem ele só vale a marcação do autor)
+#   Análise de spoiler das resenhas por IA (todos opcionais; sem nenhum só vale a marcação do autor). Cadeia de
+#   planos grátis, na ordem: GROQ_API_KEY, NVIDIA_API_KEY, MISTRAL_API_KEY, CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN,
+#   GEMINI_API_KEY, OPENROUTER_API_KEY; por último ANTHROPIC_API_KEY (pago).
 # Variables (opcionais):
 #   SITE_URL       (padrão: http://187.77.254.161:8082 até ter domínio)
 #
@@ -113,9 +115,19 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PORT: ${{ secrets.VPS_PORT }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          ssh -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" "APP_DIR='$APP_DIR' TMDB_API_KEY='$TMDB_API_KEY' ANTHROPIC_API_KEY='$ANTHROPIC_API_KEY' SITE_URL='$SITE_URL' bash -s" <<'EOF'
+          AI_KEYS="GROQ_API_KEY NVIDIA_API_KEY MISTRAL_API_KEY CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN GEMINI_API_KEY OPENROUTER_API_KEY ANTHROPIC_API_KEY"
+          vars="APP_DIR='$APP_DIR' TMDB_API_KEY='$TMDB_API_KEY' SITE_URL='$SITE_URL' AI_KEYS='$AI_KEYS'"
+          for k in $AI_KEYS; do vars="$vars $k='${!k}'"; done
+          ssh -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" "$vars bash -s" <<'EOF'
           set -euo pipefail
           command -v docker >/dev/null || { echo "ERRO: docker não instalado" >&2; exit 1; }
           mkdir -p "$APP_DIR" && cd "$APP_DIR"
@@ -126,12 +138,13 @@ jobs:
           fi
           set_kv() { if grep -q "^$1=" .env; then sed -i "s#^$1=.*#$1=$2#" .env; else echo "$1=$2" >> .env; fi; }
           [ -n "$TMDB_API_KEY" ] && set_kv TMDB_API_KEY "$TMDB_API_KEY"
-          [ -n "$ANTHROPIC_API_KEY" ] && set_kv ANTHROPIC_API_KEY "$ANTHROPIC_API_KEY"
+          for k in $AI_KEYS; do [ -n "${!k}" ] && set_kv "$k" "${!k}"; done
           set_kv SITE_URL "$SITE_URL"
           # sem HTTPS (acesso por IP) o navegador descarta cookie Secure → login web não funcionaria
           case "$SITE_URL" in https://*) set_kv INSECURE_COOKIES false ;; *) set_kv INSECURE_COOKIES true ;; esac
           grep -q '^TMDB_API_KEY=.' .env || echo "AVISO: TMDB_API_KEY vazia — produção em MODO DEMO"
-          grep -q '^ANTHROPIC_API_KEY=.' .env || echo "AVISO: ANTHROPIC_API_KEY vazia — análise de spoiler por IA desligada"
+          grep -qE '^(GROQ|NVIDIA|MISTRAL|CLOUDFLARE_API_TOKEN|GEMINI|OPENROUTER|ANTHROPIC)(_API_KEY)?=.' .env \
+            || echo "AVISO: nenhuma chave de IA — análise de spoiler desligada"
           EOF
 
       - name: Sync do código

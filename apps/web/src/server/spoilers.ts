@@ -1,7 +1,11 @@
 // Análise de spoiler por IA: toda resenha nova ou editada entra como "pending" e um worker no próprio
-// servidor (fila em logs.spoiler_ai) pergunta ao Claude se o texto revela a trama. Enquanto está pendente
+// servidor (fila em logs.spoiler_ai) pergunta a uma IA se o texto revela a trama. Enquanto está pendente
 // ou se a IA achar spoiler, a resenha aparece escondida atrás do "toque para ler" para os outros.
-// Sem ANTHROPIC_API_KEY nada é analisado e só vale a marcação do autor.
+//
+// As IAs formam uma cadeia (mesmo esquema do Cumpriu): primeiro as de plano grátis (Groq, NVIDIA, Mistral,
+// Cloudflare, Gemini, OpenRouter), por último o Claude (pago, opcional). Provedor sem chave é pulado; 429/5xx
+// tira o provedor da vez por um tempo e passa para o próximo. Sem nenhuma chave, nada é analisado e só vale
+// a marcação do autor.
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { sql as dsql } from "drizzle-orm";
@@ -9,23 +13,13 @@ import { z } from "zod";
 import { db } from "./db";
 import { notFound } from "./http";
 
-const MODEL = process.env.SPOILER_MODEL || "claude-haiku-5-5";
 const MAX_TRIES = 5;
-// Haiku não tem fallback no servidor (a API devolve 400 se mandar `fallbacks`); nos outros modelos, se o
-// modelo recusar, outro assume.
-const FALLBACK = MODEL.includes("haiku")
-  ? {}
-  : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const };
-
-export const spoilerAiEnabled = () => !!process.env.ANTHROPIC_API_KEY;
-
-let client: Anthropic | null = null;
-const anthropic = () => (client ??= new Anthropic({ maxRetries: 2, timeout: 60_000 }));
 
 const Verdict = z.object({
   spoiler: z.boolean(),
   reason: z.string(),
 });
+type Film = { title: string; year: number | null; overview: string };
 
 const SYSTEM = `Você modera resenhas de um diário de cinema brasileiro. Sua tarefa: dizer se uma resenha contém SPOILER
 para quem ainda não viu o filme.
@@ -50,31 +44,162 @@ Responda com:
 - reason: se for spoiler, uma frase curta em português dizendo QUE TIPO de coisa é revelada, sem revelar o conteúdo
   (ex.: "Revela o final do filme.", "Conta quem morre.", "Entrega a reviravolta principal."). Se não for, string vazia.`;
 
-type Row = { id: number; review: string | null; spoilers: boolean; tries: number; title: string; year: number | null; overview: string };
+const userPrompt = (film: Film, review: string) =>
+  `Filme: ${film.title}${film.year ? ` (${film.year})` : ""}\n` +
+  `Sinopse oficial: ${film.overview || "(sem sinopse)"}\n\n` +
+  `<resenha>\n${review}\n</resenha>`;
 
-/** Classifica uma resenha. Lança erro se a API falhar (o worker conta a tentativa). */
-export async function classifyReview(film: { title: string; year: number | null; overview: string }, review: string) {
-  const res = await anthropic().beta.messages.parse({
-    model: MODEL,
-    max_tokens: 4000,
-    ...FALLBACK,
-    output_config: { effort: "low", format: betaZodOutputFormat(Verdict) },
-    system: SYSTEM,
-    messages: [
-      {
-        role: "user",
-        content:
-          `Filme: ${film.title}${film.year ? ` (${film.year})` : ""}\n` +
-          `Sinopse oficial: ${film.overview || "(sem sinopse)"}\n\n` +
-          `<resenha>\n${review}\n</resenha>`,
-      },
-    ],
-  });
-  if (res.stop_reason === "refusal") throw new Error("A IA recusou analisar esta resenha");
-  const v = res.parsed_output;
-  if (!v) throw new Error(`Resposta sem veredito (stop_reason=${res.stop_reason})`);
-  return { spoiler: v.spoiler, reason: v.spoiler ? v.reason.trim().slice(0, 200) || "Pode revelar a trama." : null, model: res.model };
+// ───────── Provedores ─────────
+
+type Provider = {
+  name: string;
+  kind: "openai" | "anthropic";
+  model: string;
+  keyEnv: string;
+  baseUrl?: () => string | null;
+  json?: boolean; // aceita response_format json_object
+};
+
+const env = (k: string) => process.env[k] || "";
+// Ordem = ordem de tentativa. O Gemini grátis pode usar os textos para treinar modelos do Google, então
+// fica depois dos outros grátis. SPOILER_PROVIDERS (nomes separados por vírgula) muda a ordem/seleção.
+const ALL: Provider[] = [
+  { name: "groq-gpt-oss-120b", kind: "openai", model: "openai/gpt-oss-120b", keyEnv: "GROQ_API_KEY", baseUrl: () => "https://api.groq.com/openai/v1" },
+  { name: "groq-qwen", kind: "openai", model: "qwen/qwen3.8-27b", keyEnv: "GROQ_API_KEY", baseUrl: () => "https://api.groq.com/openai/v1" },
+  { name: "nvidia", kind: "openai", model: "deepseek-ai/deepseek-v4.1-flash", keyEnv: "NVIDIA_API_KEY", baseUrl: () => "https://integrate.api.nvidia.com/v1" },
+  { name: "groq-gpt-oss-20b", kind: "openai", model: "openai/gpt-oss-20b", keyEnv: "GROQ_API_KEY", baseUrl: () => "https://api.groq.com/openai/v1" },
+  { name: "mistral", kind: "openai", model: "mistral-small-latest", keyEnv: "MISTRAL_API_KEY", baseUrl: () => "https://api.mistral.ai/v1" },
+  {
+    name: "cloudflare", kind: "openai", model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", keyEnv: "CLOUDFLARE_API_TOKEN", json: false,
+    baseUrl: () => (env("CLOUDFLARE_ACCOUNT_ID") ? `https://api.cloudflare.com/client/v4/accounts/${env("CLOUDFLARE_ACCOUNT_ID")}/ai/v1` : null),
+  },
+  { name: "gemini-lite", kind: "openai", model: "gemini-flash-lite-latest", keyEnv: "GEMINI_API_KEY", baseUrl: () => "https://generativelanguage.googleapis.com/v1beta/openai" },
+  { name: "gemini", kind: "openai", model: "gemini-3.5-flash", keyEnv: "GEMINI_API_KEY", baseUrl: () => "https://generativelanguage.googleapis.com/v1beta/openai" },
+  { name: "openrouter", kind: "openai", model: "google/gemma-4-31b-it:free", keyEnv: "OPENROUTER_API_KEY", baseUrl: () => "https://openrouter.ai/api/v1" },
+  { name: "claude", kind: "anthropic", model: env("SPOILER_MODEL") || "claude-haiku-5-5", keyEnv: "ANTHROPIC_API_KEY" },
+];
+
+function providers() {
+  const order = env("SPOILER_PROVIDERS").split(",").map((s) => s.trim()).filter(Boolean);
+  const list = order.length ? order.map((n) => ALL.find((p) => p.name === n)).filter((p): p is Provider => !!p) : ALL;
+  return list.filter((p) => env(p.keyEnv) && (!p.baseUrl || p.baseUrl()));
 }
+
+export const spoilerAiEnabled = () => providers().length > 0;
+
+/** Erro que tira o provedor da vez por `pauseMs` (limite, sobrecarga, chave inválida). */
+class ProviderDown extends Error {
+  constructor(msg: string, readonly pauseMs: number) {
+    super(msg);
+  }
+}
+/** Todos os provedores estão fora: a resenha volta para a fila sem gastar tentativa. */
+class NoProvider extends Error {}
+
+const pausedUntil = new Map<string, number>();
+const MIN = 60_000;
+
+function tillTomorrowUtc() {
+  const d = new Date();
+  d.setUTCHours(24, 5, 0, 0);
+  return d.getTime() - Date.now();
+}
+
+/** Extrai o JSON da resposta (alguns modelos mandam ```json …``` ou <think>…</think> antes). */
+export function parseVerdict(text: string) {
+  const clean = text.replace(/<think>[\s\S]*?<\/think>/g, "");
+  const m = clean.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error(`resposta sem JSON: ${clean.slice(0, 120)}`);
+  const raw = JSON.parse(m[0]) as Record<string, unknown>;
+  const spoiler = typeof raw.spoiler === "string" ? raw.spoiler.toLowerCase() === "true" : raw.spoiler;
+  return Verdict.parse({ spoiler, reason: raw.reason ?? "" });
+}
+
+async function callOpenAI(p: Provider, film: Film, review: string, json = p.json !== false): Promise<z.infer<typeof Verdict>> {
+  const body: Record<string, unknown> = {
+    model: p.model,
+    temperature: 0,
+    max_tokens: 2000,
+    messages: [
+      { role: "system", content: `${SYSTEM}\n\nResponda SOMENTE com um objeto JSON: {"spoiler": boolean, "reason": string}` },
+      { role: "user", content: userPrompt(film, review) },
+    ],
+  };
+  if (json) body.response_format = { type: "json_object" };
+  let r: Response;
+  try {
+    r = await fetch(`${p.baseUrl!()}/chat/completions`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${env(p.keyEnv)}` },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch (e) {
+    throw new ProviderDown(`rede: ${e instanceof Error ? e.message : e}`, 2 * MIN);
+  }
+  const text = await r.text();
+  const msg = `HTTP ${r.status}: ${text.slice(0, 160)}`;
+  if (r.status === 400 && json && /response_format|json/i.test(text)) return callOpenAI(p, film, review, false);
+  if (r.status === 429 || r.status === 402 || (r.status === 403 && /rate|quota|limit/i.test(text))) {
+    const daily = /per ?day|daily|\brpd\b|\btpd\b|PerDay|free_tier_requests/i.test(text) || r.status === 402;
+    const retry = Number(r.headers.get("retry-after"));
+    throw new ProviderDown(msg, daily ? tillTomorrowUtc() : Number.isFinite(retry) && retry > 0 ? retry * 1000 + 1000 : MIN);
+  }
+  if (r.status === 401 || r.status === 403) throw new ProviderDown(msg, 60 * MIN);
+  if (r.status >= 500) throw new ProviderDown(msg, 5 * MIN);
+  if (!r.ok) throw new ProviderDown(msg, 10 * MIN);
+  const data = JSON.parse(text) as { choices?: { message?: { content?: string | null } }[] };
+  return parseVerdict(data.choices?.[0]?.message?.content ?? "");
+}
+
+let anthropicClient: Anthropic | null = null;
+async function callClaude(p: Provider, film: Film, review: string) {
+  anthropicClient ??= new Anthropic({ maxRetries: 2, timeout: 60_000 });
+  let res;
+  try {
+    res = await anthropicClient.beta.messages.parse({
+      model: p.model,
+      max_tokens: 4000,
+      // Haiku não tem fallback no servidor (a API devolve 400 se mandar `fallbacks`)
+      ...(p.model.includes("haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }),
+      output_config: { effort: "low", format: betaZodOutputFormat(Verdict) },
+      system: SYSTEM,
+      messages: [{ role: "user", content: userPrompt(film, review) }],
+    });
+  } catch (e) {
+    const status = e instanceof Anthropic.APIError ? e.status : undefined;
+    throw new ProviderDown(`Claude: ${e instanceof Error ? e.message : e}`, status === 429 ? 5 * MIN : status === 401 ? 60 * MIN : 2 * MIN);
+  }
+  if (res.stop_reason === "refusal") throw new Error("A IA recusou analisar esta resenha");
+  if (!res.parsed_output) throw new Error(`Resposta sem veredito (stop_reason=${res.stop_reason})`);
+  return res.parsed_output;
+}
+
+/**
+ * Classifica uma resenha passando pela cadeia de provedores. Lança NoProvider se todos estão fora
+ * (não conta tentativa) ou o erro do último provedor que respondeu algo inválido.
+ */
+export async function classifyReview(film: Film, review: string) {
+  let lastErr: unknown = null;
+  for (const p of providers()) {
+    if ((pausedUntil.get(p.name) ?? 0) > Date.now()) continue;
+    try {
+      const v = p.kind === "anthropic" ? await callClaude(p, film, review) : await callOpenAI(p, film, review);
+      return { spoiler: v.spoiler, reason: v.spoiler ? v.reason.trim().slice(0, 200) || "Pode revelar a trama." : null, model: `${p.name}:${p.model}` };
+    } catch (e) {
+      if (e instanceof ProviderDown) {
+        pausedUntil.set(p.name, Date.now() + e.pauseMs);
+        console.warn(`[spoilers] ${p.name} fora por ${Math.round(e.pauseMs / MIN)} min: ${e.message}`);
+      } else {
+        lastErr = e; // resposta inválida: tenta o próximo provedor
+        console.warn(`[spoilers] ${p.name} resposta inválida: ${e instanceof Error ? e.message : e}`);
+      }
+    }
+  }
+  throw lastErr ?? new NoProvider("Nenhum provedor de IA disponível agora");
+}
+
+type Row = { id: number; review: string | null; spoilers: boolean; tries: number; title: string; year: number | null; overview: string };
 
 /** Chamado ao criar/editar um registro: decide se a resenha precisa entrar na fila. */
 export async function queueSpoilerCheck(logId: number) {
@@ -96,6 +221,7 @@ async function checkRow(r: Row) {
         spoiler_ai_at = now(), spoiler_ai_tries = spoiler_ai_tries + 1
       where id = ${r.id} and spoiler_ai = 'pending'`);
   } catch (e) {
+    if (e instanceof NoProvider) throw e; // todos fora: para o lote e tenta na próxima varredura
     const tries = r.tries + 1;
     console.error(`[spoilers] log ${r.id} tentativa ${tries}:`, e instanceof Error ? e.message : e);
     // depois de várias falhas desiste ("error" não esconde a resenha; o admin pode reprocessar)
@@ -106,7 +232,7 @@ async function checkRow(r: Row) {
   }
 }
 
-/** Processa um lote da fila. Sem chave da API, libera tudo que ficou pendente. */
+/** Processa um lote da fila. Sem nenhuma chave de IA, libera tudo que ficou pendente. */
 export async function sweep(limit = 10) {
   if (!spoilerAiEnabled()) {
     await db.execute(dsql`update logs set spoiler_ai = null where spoiler_ai = 'pending'`);
@@ -116,7 +242,12 @@ export async function sweep(limit = 10) {
     select l.id, l.review, l.spoilers, l.spoiler_ai_tries as tries, f.title, f.year, f.overview
     from logs l join films f on f.id = l.film_id
     where l.spoiler_ai = 'pending' order by l.id limit ${limit}`);
-  for (const r of rows) await checkRow(r);
+  try {
+    for (const r of rows) await checkRow(r);
+  } catch (e) {
+    if (e instanceof NoProvider) return 0;
+    throw e;
+  }
   return rows.length;
 }
 
@@ -188,7 +319,7 @@ export async function spoilerQueue(status: "spoiler" | "error" | "pending" | "cl
     from logs`);
   return {
     enabled: spoilerAiEnabled(),
-    model: MODEL,
+    model: providers().map((p) => p.name).join(" → "),
     counts: c,
     items: rows.map((r) => ({ ...r, id: Number(r.id), at: r.at ? new Date(r.at).toISOString() : null })),
   };

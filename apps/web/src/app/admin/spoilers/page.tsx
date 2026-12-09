@@ -17,7 +17,7 @@ export default async function Spoilers(props: PageProps<"/admin/spoilers">) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-mute">
-        Toda resenha nova passa por uma análise de spoiler com IA ({q.enabled ? <span className="text-teal">ligada, modelo {q.model}</span> : <span className="text-rust">desligada: falta ANTHROPIC_API_KEY</span>}).
+        Toda resenha nova passa por uma análise de spoiler com IA ({q.enabled ? <span className="text-teal">ligada: {q.model}</span> : <span className="text-rust">desligada: nenhuma chave de IA configurada</span>}).
         Enquanto analisa e quando a IA acha spoiler, a resenha fica escondida atrás do “toque para ler”. Aqui você corrige a IA.
       </p>
       <div className="flex flex-wrap gap-2">
